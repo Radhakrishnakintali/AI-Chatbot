@@ -1,0 +1,1520 @@
+# Complete Database Schema Structure with All 154 Columns
+# Generated from comprehensive database analysis
+
+database_info:
+  name: "DEVIATIONS_DEV"
+  total_tables: 9
+  total_columns: 154
+  last_analyzed: "2024-01-07"
+
+# All available tables and views
+tables:
+  BATCH_DETAILS:
+    type: "BASE TABLE"
+    description: "Detailed information about manufacturing batches and their operations"
+    row_count_sample: 11464
+    columns: 10
+    
+  CAPA_AGGREGATION_DATA:
+    type: "BASE TABLE" 
+    description: "Comprehensive CAPA (Corrective and Preventive Actions) data with deviation linkage"
+    row_count_sample: 6941
+    columns: 28
+    
+  DEVIATION_AGGREGATION_DATA:
+    type: "BASE TABLE"
+    description: "Main deviation data with complete manufacturing and quality context"
+    row_count_sample: 9921
+    columns: 35
+    primary_table: true
+    recommended_for_queries: true
+    
+  VW_CAPA_EFFECTIVENESS_SUMMARY:
+    type: "VIEW"
+    description: "Summarized CAPA effectiveness metrics by site, deviation type, and root cause"
+    row_count_sample: null
+    columns: 9
+    
+  VW_DEVIATION_AGGREGATION_DATA:
+    type: "VIEW"
+    description: "Primary view for deviation analysis - mirrors main table structure"
+    row_count_sample: null
+    columns: 35
+    recommended_for_queries: true
+    
+  VW_DEVIATION_TRENDS_MONTHLY:
+    type: "VIEW"
+    description: "Monthly aggregated deviation trends with risk and effectiveness metrics"
+    row_count_sample: null
+    columns: 9
+    
+  VW_HIGH_PRIORITY_DEVIATIONS:
+    type: "VIEW"
+    description: "Critical and high-risk deviations requiring immediate attention"
+    row_count_sample: null
+    columns: 11
+    
+  VW_RISK_CLASSIFICATION_SUMMARY:
+    type: "VIEW"
+    description: "Risk classification distribution with effectiveness and closure metrics"
+    row_count_sample: null
+    columns: 7
+    
+  VW_SITE_PERFORMANCE_SUMMARY:
+    type: "VIEW"
+    description: "Site-level performance metrics including deviations, risk, and CAPA effectiveness"
+    row_count_sample: null
+    columns: 10
+    
+  # Additional dimensional tables discovered in PUBLISH layer
+  VW_DIM_CAPA:
+    type: "VIEW"
+    description: "Dimensional CAPA data with extended attributes and organizational context"
+    row_count_sample: null
+    columns: 22
+    
+  VW_DIM_DEVIATION:
+    type: "VIEW" 
+    description: "Dimensional deviation data with extended attributes and organizational context"
+    row_count_sample: null
+    columns: 32
+    
+  # MES (Manufacturing Execution System) dimensional tables
+  VW_MES_DIM_BATCH:
+    type: "VIEW"
+    description: "Manufacturing batch dimensional data from MES system"
+    row_count_sample: null
+    columns: 12
+    
+  VW_MES_DIM_DATE:
+    type: "VIEW"
+    description: "Date dimensional data for time-based analysis"
+    row_count_sample: null
+    columns: 11
+    
+  VW_MES_DIM_EQUIPMENT:
+    type: "VIEW"
+    description: "Equipment dimensional data with calibration and maintenance info"
+    row_count_sample: null
+    columns: 8
+    
+  VW_MES_DIM_OPERATION:
+    type: "VIEW"
+    description: "Manufacturing operation dimensional data"
+    row_count_sample: null
+    columns: 6
+    
+  VW_MES_DIM_PRODUCT:
+    type: "VIEW"
+    description: "Product dimensional data with dosage forms and market info"
+    row_count_sample: null
+    columns: 9
+    
+  VW_MES_DIM_SITE:
+    type: "VIEW"
+    description: "Site dimensional data with geographic and operational info"
+    row_count_sample: null
+    columns: 7
+
+# Complete column definitions with business meanings
+column_definitions:
+  # Identifiers and Keys
+  PR_ID:
+    data_type: "TEXT"
+    business_name: "Problem Report ID"
+    description: "Unique identifier for each deviation or quality issue report"
+    category: "identifier"
+    sample_values: ["PR108988", "PR108426", "PR102643"]
+    
+  CAPA_ID:
+    data_type: "TEXT"
+    business_name: "CAPA Action ID"
+    description: "Unique identifier for Corrective and Preventive Action plans"
+    category: "identifier"
+    sample_values: ["CA105246", "CA105077", "CA105836"]
+    
+  BATCH_ID:
+    data_type: "TEXT"
+    business_name: "Manufacturing Batch ID"
+    description: "Unique identifier for manufacturing batch or production lot"
+    category: "identifier"
+    sample_values: ["BATCH000001", "BATCH000487", "BATCH001354"]
+    
+  BATCH_KEY:
+    data_type: "NUMBER"
+    business_name: "Batch Key"
+    description: "Numeric key for batch identification and linking"
+    category: "identifier"
+    sample_values: [1, 487, 1354]
+    
+  PRODUCT_CODE:
+    data_type: "TEXT"
+    business_name: "Product Code"
+    description: "Standardized code for pharmaceutical product identification"
+    category: "identifier"
+    sample_values: ["PRD0014", "PRD0011", "PRD0008"]
+    
+  EQUIPMENT_KEY:
+    data_type: "NUMBER"
+    business_name: "Equipment Key"
+    description: "Numeric identifier for manufacturing equipment"
+    category: "identifier"
+    sample_values: [27, 24, 22]
+    
+  EQUIPMENT_CODE:
+    data_type: "TEXT"
+    business_name: "Equipment Code"
+    description: "Alphanumeric code for specific manufacturing equipment"
+    category: "identifier"
+    sample_values: ["EQP0027", "EQP0024", "EQP0022"]
+    
+  OPERATION_CODE:
+    data_type: "TEXT"
+    business_name: "Operation Code"
+    description: "Code identifying specific manufacturing operation or process step"
+    category: "identifier"
+    sample_values: ["OP001", "OP004", "OP008"]
+    
+  SERIES_ID:
+    data_type: "TEXT"
+    business_name: "Deviation Series ID"
+    description: "Identifier for grouped or related deviation patterns"
+    category: "identifier"
+    sample_values: ["Series_29_0", "Series_6_1"]
+    
+  # Product Information
+  PRODUCT_NAME:
+    data_type: "TEXT"
+    business_name: "Product Name"
+    description: "Full name of the pharmaceutical product being manufactured"
+    category: "product"
+    sample_values: ["Amlodipine IV Solution", "Omeprazole Gel", "Losartan Ointment"]
+    
+  # Location and Organizational Data
+  SITE_NAME:
+    data_type: "TEXT"
+    business_name: "Manufacturing Site"
+    description: "Name of the manufacturing facility where the deviation occurred"
+    category: "location"
+    sample_values: ["New Jersey Plant", "Hyderabad Site", "Frankfurt Facility"]
+    
+  REGION:
+    data_type: "TEXT"
+    business_name: "Geographic Region"
+    description: "Regional classification of the manufacturing site"
+    category: "location"
+    sample_values: ["Central", "South", "North"]
+    
+  COUNTRY:
+    data_type: "TEXT"
+    business_name: "Country"
+    description: "Country where the manufacturing site is located"
+    category: "location"
+    sample_values: ["Brazil", "Germany", "United States"]
+    
+  # Geographic and Organizational Data
+  REGION:
+    data_type: "TEXT"
+    business_name: "Geographic Region"
+    description: "Regional classification of the manufacturing site"
+    category: "location"
+    sample_values: ["Central", "South", "North"]
+    
+  COUNTRY:
+    data_type: "TEXT"
+    business_name: "Country"
+    description: "Country where the manufacturing site is located"
+    category: "location"
+    sample_values: ["Brazil", "Germany", "United States"]
+    
+  # Clustering and Pattern Analysis
+  CLUSTER_NAME:
+    data_type: "TEXT"
+    business_name: "Deviation Cluster Name"
+    description: "Name of the deviation pattern cluster or grouping"
+    category: "description"
+    sample_values: ["Sterilization Parameter Instability", "Vacuum Level Control Deviations"]
+    
+  CLUSTER_DESCRIPTION:
+    data_type: "TEXT"
+    business_name: "Cluster Description"
+    description: "Detailed description of the deviation cluster characteristics and patterns"
+    category: "description"
+    sample_values: ["This cluster of deviations primarily occurs in the Sterilization process..."]
+    
+  SERIES_ID:
+    data_type: "TEXT"
+    business_name: "Deviation Series ID"
+    description: "Identifier for grouped or related deviation patterns"
+    category: "identifier"
+    sample_values: ["Series_29_0", "Series_6_1"]
+    
+  SERIES_NAME:
+    data_type: "TEXT"
+    business_name: "Series Name"
+    description: "Name and description of the deviation series pattern"
+    category: "description"
+    sample_values: ["Series_29_0: Environmental Factors", "Series_6_1: Calibration Drift"]
+    
+  MICROCLUSTER_SUMMARY:
+    data_type: "TEXT"
+    business_name: "Microcluster Summary"
+    description: "Summary of smaller deviation pattern groupings and their characteristics"
+    category: "description"
+    sample_values: ["This series captures repeated packaging process deviations caused by..."]
+    
+  # Equipment and Process Information
+  EQUIPMENT_KEY:
+    data_type: "NUMBER"
+    business_name: "Equipment Key"
+    description: "Numeric identifier for manufacturing equipment"
+    category: "identifier"
+    sample_values: [27, 24, 22]
+    
+  EQUIPMENT_CODE:
+    data_type: "TEXT"
+    business_name: "Equipment Code"
+    description: "Alphanumeric code for specific manufacturing equipment"
+    category: "identifier"
+    sample_values: ["EQP0027", "EQP0024", "EQP0022"]
+    
+  EQUIPMENT_TYPE:
+    data_type: "TEXT"
+    business_name: "Equipment Type"
+    description: "Category or type of manufacturing equipment involved"
+    category: "classification"
+    sample_values: ["Centrifuge", "Autoclave", "Blender"]
+    
+  OPERATION_CODE:
+    data_type: "TEXT"
+    business_name: "Operation Code"
+    description: "Code identifying specific manufacturing operation or process step"
+    category: "identifier"
+    sample_values: ["OP001", "OP004", "OP008"]
+    
+  OPERATION_NAME:
+    data_type: "TEXT"
+    business_name: "Operation Name"
+    description: "Name of the specific manufacturing operation or process step"
+    category: "process"
+    sample_values: ["Filling", "Visual Inspection", "Compression"]
+    
+  IS_CRITICAL:
+    data_type: "BOOLEAN"
+    business_name: "Is Critical Operation"
+    description: "Indicates whether the operation is critical to product quality"
+    category: "process"
+    sample_values: [true, false]
+    
+  PROJ_NM:
+    data_type: "TEXT"
+    business_name: "Project Name"
+    description: "Manufacturing project or product line name"
+    category: "process"
+    sample_values: ["Solid_Dose", "Biotech_Injectables", "Sterile_Fill"]
+    
+  PROCESS_NM:
+    data_type: "TEXT"
+    business_name: "Process Name"
+    description: "Name of the broader manufacturing process"
+    category: "process"
+    sample_values: ["Packaging", "Filling", "Granulation"]
+    
+  # Additional columns found in actual PUBLISH layer tables
+  
+  # CAPA_AGGREGATION_DATA additional columns
+  CAPA_NAME:
+    data_type: "TEXT"
+    business_name: "CAPA Name"
+    description: "Short name or identifier for the CAPA action"
+    category: "description"
+    sample_values: ["CAPA_5246", "CAPA_5077", "CAPA_5836"]
+    
+  CAPA_SUMMARY:
+    data_type: "TEXT"
+    business_name: "CAPA Summary"
+    description: "Brief summary of the corrective or preventive action taken"
+    category: "description"
+    sample_values: ["Preventive action for Granulation deviation."]
+    
+  # DEVIATION_AGGREGATION_DATA additional columns
+  PRODUCT_CODE:
+    data_type: "TEXT"
+    business_name: "Product Code"
+    description: "Standardized code for pharmaceutical product identification"
+    category: "identifier"
+    sample_values: ["PRD0014", "PRD0011", "PRD0008"]
+    
+  DEVIATION_RECURRENCE_SCORE:
+    data_type: "FLOAT"
+    business_name: "Recurrence Score"
+    description: "Likelihood score for deviation recurrence (0-1 scale, higher = more likely to recur)"
+    category: "score"
+    sample_values: [0.061, 0.073, 0.318]
+    range: "0-1"
+    
+  DEVIATION_SEVERITY_SCORE:
+    data_type: "FLOAT"
+    business_name: "Severity Score"
+    description: "Numerical assessment of deviation severity impact"
+    category: "score"
+    sample_values: []
+    range: "0-10"
+    
+  # VW_DIM_CAPA specific columns
+  RESP_EMAIL:
+    data_type: "TEXT"
+    business_name: "Responsible Person Email"
+    description: "Email address of the person responsible for CAPA"
+    category: "personnel"
+    
+  QUALITY_APPROVER:
+    data_type: "TEXT"
+    business_name: "Quality Approver"
+    description: "Name of the quality department approver"
+    category: "personnel"
+    
+  OPENED_DT:
+    data_type: "DATE"
+    business_name: "Opened Date"
+    description: "Date when the CAPA was opened (VW_DIM_CAPA version)"
+    category: "date"
+    
+  CLOSED_DT:
+    data_type: "DATE"
+    business_name: "Closed Date"
+    description: "Date when the CAPA was closed (VW_DIM_CAPA version)"
+    category: "date"
+    
+  DT_TO_CLOSE:
+    data_type: "NUMBER"
+    business_name: "Days to Close"
+    description: "Number of days to close (VW_DIM_CAPA version)"
+    category: "duration"
+    unit: "days"
+    
+  CAPA_CATEGORY:
+    data_type: "TEXT"
+    business_name: "CAPA Category"
+    description: "Category classification of the CAPA action"
+    category: "classification"
+    
+  CAPA_EFFECTIVE:
+    data_type: "TEXT"
+    business_name: "CAPA Effective"
+    description: "Text indicator of CAPA effectiveness"
+    category: "classification"
+    
+  EC_REQUIRED:
+    data_type: "BOOLEAN"
+    business_name: "Engineering Change Required"
+    description: "Indicates if engineering change is required"
+    category: "process"
+    
+  OWNING_GROUP:
+    data_type: "TEXT"
+    business_name: "Owning Group"
+    description: "Organizational group responsible for the item"
+    category: "personnel"
+    
+  OWNING_DEPT:
+    data_type: "TEXT"
+    business_name: "Owning Department"
+    description: "Department responsible for the item"
+    category: "personnel"
+    
+  OPERATIONAL_UNIT:
+    data_type: "TEXT"
+    business_name: "Operational Unit"
+    description: "Operational unit within the organization"
+    category: "personnel"
+    
+  BATCH_RUN_DATETIME:
+    data_type: "TIMESTAMP_NTZ"
+    business_name: "Batch Run DateTime"
+    description: "Timestamp of batch run execution"
+    category: "date"
+    
+  # VW_DIM_DEVIATION specific columns
+  PR_NM:
+    data_type: "TEXT"
+    business_name: "Problem Report Name"
+    description: "Name or title of the problem report"
+    category: "description"
+    
+  BATCH_KEY:
+    data_type: "TEXT"
+    business_name: "Batch Key (Text)"
+    description: "Text version of batch key identifier"
+    category: "identifier"
+    
+  DATE_OF_OCCURRENCE:
+    data_type: "DATE"
+    business_name: "Date of Occurrence"
+    description: "Actual date when the deviation occurred"
+    category: "date"
+    
+  STAT_NM:
+    data_type: "TEXT"
+    business_name: "Status Name"
+    description: "Status name of the deviation"
+    category: "status"
+    
+  REPORT_TO_HEALTH_AUTHORITY:
+    data_type: "BOOLEAN"
+    business_name: "Report to Health Authority"
+    description: "Indicates if deviation must be reported to health authorities"
+    category: "process"
+    
+  CAPA_REQUIRED:
+    data_type: "BOOLEAN"
+    business_name: "CAPA Required"
+    description: "Indicates if CAPA action is required for this deviation"
+    category: "process"
+    
+  IS_POTENTIAL_IMPACT:
+    data_type: "BOOLEAN"
+    business_name: "Is Potential Impact"
+    description: "Indicates if there is potential impact from the deviation"
+    category: "process"
+    
+  DEVIATION_EVENT_PARTY:
+    data_type: "TEXT"
+    business_name: "Deviation Event Party"
+    description: "Party or entity involved in the deviation event"
+    category: "personnel"
+    
+  SERIOUS_BREACH:
+    data_type: "BOOLEAN"
+    business_name: "Serious Breach"
+    description: "Indicates if the deviation constitutes a serious breach"
+    category: "classification"
+    
+  REPEATING:
+    data_type: "BOOLEAN"
+    business_name: "Repeating"
+    description: "Indicates if this is a repeating deviation"
+    category: "classification"
+    
+  CUSTOMER_PRODUCT_POT_IMPACT:
+    data_type: "TEXT"
+    business_name: "Customer Product Potential Impact"
+    description: "Assessment of potential impact on customer products"
+    category: "description"
+    
+  DEVIATION_EVENT_TYPE:
+    data_type: "TEXT"
+    business_name: "Deviation Event Type"
+    description: "Type classification of the deviation event"
+    category: "classification"
+    
+  INITIAL_ASSESSMENT_SUMMARY:
+    data_type: "TEXT"
+    business_name: "Initial Assessment Summary"
+    description: "Summary of initial assessment (VW_DIM_DEVIATION version)"
+    category: "description"
+    
+  IMPLEMENTED_CORRECTIONS:
+    data_type: "TEXT"
+    business_name: "Implemented Corrections"
+    description: "Description of corrections that were implemented"
+    category: "description"
+    
+  INVESTIGATION_SUMMARY:
+    data_type: "TEXT"
+    business_name: "Investigation Summary"
+    description: "Summary of investigation findings (VW_DIM_DEVIATION version)"
+    category: "description"
+    
+  REPORTED_BY_ROLE:
+    data_type: "TEXT"
+    business_name: "Reported By Role"
+    description: "Role of the person who reported the deviation"
+    category: "personnel"
+    
+  # MES Dimensional table columns
+  PRODUCT_KEY:
+    data_type: "NUMBER"
+    business_name: "Product Key"
+    description: "Numeric key for product identification"
+    category: "identifier"
+    
+  START_DATE_KEY:
+    data_type: "NUMBER"
+    business_name: "Start Date Key"
+    description: "Numeric key for start date dimension"
+    category: "identifier"
+    
+  END_DATE_KEY:
+    data_type: "NUMBER"
+    business_name: "End Date Key"
+    description: "Numeric key for end date dimension"
+    category: "identifier"
+    
+  SITE_KEY:
+    data_type: "NUMBER"
+    business_name: "Site Key"
+    description: "Numeric key for site identification"
+    category: "identifier"
+    
+  RECIPE_KEY:
+    data_type: "NUMBER"
+    business_name: "Recipe Key"
+    description: "Numeric key for manufacturing recipe"
+    category: "identifier"
+    
+  PLANNED_QTY_UOM:
+    data_type: "TEXT"
+    business_name: "Planned Quantity UOM"
+    description: "Unit of measure for planned quantity"
+    category: "process"
+    
+  LOT_SIZE_CLASS:
+    data_type: "TEXT"
+    business_name: "Lot Size Class"
+    description: "Classification of lot size"
+    category: "process"
+    
+  STATUS:
+    data_type: "TEXT"
+    business_name: "Status"
+    description: "General status field"
+    category: "status"
+    
+  # Date dimension columns
+  DATE_KEY:
+    data_type: "NUMBER"
+    business_name: "Date Key"
+    description: "Numeric key for date dimension"
+    category: "identifier"
+    
+  FULL_DATE:
+    data_type: "DATE"
+    business_name: "Full Date"
+    description: "Complete date value"
+    category: "date"
+    
+  DAY_OF_WEEK:
+    data_type: "NUMBER"
+    business_name: "Day of Week"
+    description: "Numeric day of week (1-7)"
+    category: "date"
+    
+  DAY_OF_MONTH:
+    data_type: "NUMBER"
+    business_name: "Day of Month"
+    description: "Day number within the month"
+    category: "date"
+    
+  WEEK_OF_YEAR:
+    data_type: "NUMBER"
+    business_name: "Week of Year"
+    description: "Week number within the year"
+    category: "date"
+    
+  MONTH:
+    data_type: "NUMBER"
+    business_name: "Month Number"
+    description: "Month number (1-12)"
+    category: "date"
+    
+  MONTH_NAME:
+    data_type: "TEXT"
+    business_name: "Month Name"
+    description: "Full name of the month"
+    category: "date"
+    
+  QUARTER:
+    data_type: "NUMBER"
+    business_name: "Quarter"
+    description: "Quarter number (1-4)"
+    category: "date"
+    
+  YEAR:
+    data_type: "NUMBER"
+    business_name: "Year"
+    description: "Year number"
+    category: "date"
+    
+  IS_WEEKEND:
+    data_type: "BOOLEAN"
+    business_name: "Is Weekend"
+    description: "Indicates if the date falls on a weekend"
+    category: "date"
+    
+  # Equipment dimension columns
+  MAKE:
+    data_type: "TEXT"
+    business_name: "Equipment Make"
+    description: "Manufacturer of the equipment"
+    category: "classification"
+    
+  MODEL:
+    data_type: "TEXT"
+    business_name: "Equipment Model"
+    description: "Model number or name of the equipment"
+    category: "classification"
+    
+  CALIBRATION_DUE_DATE:
+    data_type: "DATE"
+    business_name: "Calibration Due Date"
+    description: "Date when equipment calibration is due"
+    category: "date"
+    
+  # Operation dimension columns
+  CATEGORY:
+    data_type: "TEXT"
+    business_name: "Operation Category"
+    description: "Category classification of the operation"
+    category: "classification"
+    
+  # Product dimension columns
+  DOSAGE_FORM:
+    data_type: "TEXT"
+    business_name: "Dosage Form"
+    description: "Primary dosage form of the product"
+    category: "classification"
+    
+  DOSAGE_FORM2:
+    data_type: "TEXT"
+    business_name: "Secondary Dosage Form"
+    description: "Secondary dosage form classification"
+    category: "classification"
+    
+  STRENGTH:
+    data_type: "TEXT"
+    business_name: "Product Strength"
+    description: "Strength or concentration of the product"
+    category: "classification"
+    
+  STRENGTH_UOM:
+    data_type: "TEXT"
+    business_name: "Strength Unit of Measure"
+    description: "Unit of measure for product strength"
+    category: "classification"
+    
+  MARKET:
+    data_type: "TEXT"
+    business_name: "Market"
+    description: "Target market for the product"
+    category: "classification"
+    
+  # Aggregation and Summary table columns
+  
+  # VW_CAPA_EFFECTIVENESS_SUMMARY columns
+  TOTAL_CAPAS:
+    data_type: "NUMBER"
+    business_name: "Total CAPAs"
+    description: "Total number of CAPA actions for the group"
+    category: "count"
+    sample_values: [194, 203, 84]
+    
+  AVG_EFFECTIVENESS:
+    data_type: "FLOAT"
+    business_name: "Average Effectiveness"
+    description: "Average CAPA effectiveness for aggregated data"
+    category: "score"
+    sample_values: [0.500, 0.496, 0.464]
+    range: "0-1"
+    
+  HIGH_EFFECTIVENESS_COUNT:
+    data_type: "NUMBER"
+    business_name: "High Effectiveness CAPAs Count"
+    description: "Number of CAPAs with high effectiveness scores (>0.8)"
+    category: "count"
+    sample_values: [46, 32, 12]
+    
+  LOW_EFFECTIVENESS_COUNT:
+    data_type: "NUMBER"
+    business_name: "Low Effectiveness CAPAs Count"
+    description: "Number of CAPAs with low effectiveness scores (<0.6)"
+    category: "count"
+    sample_values: [118, 118, 55]
+    
+  MIN_EFFECTIVENESS:
+    data_type: "FLOAT"
+    business_name: "Minimum Effectiveness"
+    description: "Lowest CAPA effectiveness score in the group"
+    category: "score"
+    sample_values: [0.011, 0.007, 0.009]
+    range: "0-1"
+    
+  MAX_EFFECTIVENESS:
+    data_type: "FLOAT"
+    business_name: "Maximum Effectiveness"
+    description: "Highest CAPA effectiveness score in the group"
+    category: "score"
+    sample_values: [0.998, 0.99, 0.997]
+    range: "0-1"
+    
+  # VW_DEVIATION_TRENDS_MONTHLY columns
+  DEVIATION_COUNT:
+    data_type: "NUMBER"
+    business_name: "Deviation Count"
+    description: "Number of deviations in the aggregated period or group"
+    category: "count"
+    sample_values: [250, 244, 234]
+    
+  AVG_RISK_SCORE:
+    data_type: "FLOAT"
+    business_name: "Average Risk Score"
+    description: "Average risk score across multiple deviations (aggregated metric)"
+    category: "score"
+    sample_values: [3.536, 3.504, 3.608]
+    range: "0-10"
+    
+  CRITICAL_COUNT:
+    data_type: "NUMBER"
+    business_name: "Critical Deviations Count"
+    description: "Number of deviations classified as critical risk"
+    category: "count"
+    sample_values: [26, 30, 15]
+    
+  MAJOR_COUNT:
+    data_type: "NUMBER"
+    business_name: "Major Deviations Count"
+    description: "Number of deviations classified as major risk"
+    category: "count"
+    sample_values: [150, 140, 120]
+    
+  MINOR_COUNT:
+    data_type: "NUMBER"
+    business_name: "Minor Deviations Count"
+    description: "Number of deviations classified as minor risk"
+    category: "count"
+    sample_values: [74, 74, 99]
+    
+  AVG_CAPA_EFFECTIVENESS:
+    data_type: "FLOAT"
+    business_name: "Average CAPA Effectiveness"
+    description: "Average effectiveness score across multiple CAPAs"
+    category: "score"
+    sample_values: [0.621, 0.590, 0.612]
+    range: "0-1"
+    
+  OPEN_COUNT:
+    data_type: "NUMBER"
+    business_name: "Open Deviations Count"
+    description: "Number of deviations currently open and unresolved"
+    category: "count"
+    sample_values: [100, 85, 120]
+    
+  CLOSED_COUNT:
+    data_type: "NUMBER"
+    business_name: "Closed Deviations Count"
+    description: "Number of deviations that have been resolved and closed"
+    category: "count"
+    sample_values: [150, 159, 114]
+    
+  # VW_RISK_CLASSIFICATION_SUMMARY columns
+  TOTAL_COUNT:
+    data_type: "NUMBER"
+    business_name: "Total Count"
+    description: "Total count for the risk classification or category"
+    category: "count"
+    sample_values: [2494, 2459, 1876]
+    
+  PERCENTAGE:
+    data_type: "NUMBER"
+    business_name: "Percentage"
+    description: "Percentage representation of the count within the total"
+    category: "percentage"
+    sample_values: [35.8, 35.3, 26.9]
+    unit: "percent"
+    
+  AVG_DAYS_TO_CLOSE:
+    data_type: "NUMBER"
+    business_name: "Average Days to Close"
+    description: "Average number of days to close deviations (aggregated metric)"
+    category: "duration"
+    sample_values: [25, 30, 45]
+    unit: "days"
+    
+  # VW_SITE_PERFORMANCE_SUMMARY columns
+  TOTAL_DEVIATIONS:
+    data_type: "NUMBER"
+    business_name: "Total Deviations"
+    description: "Total number of deviations for the entity (site, product, etc.)"
+    category: "count"
+    sample_values: [1297, 1197, 1089]
+    
+  OPEN_DEVIATIONS:
+    data_type: "NUMBER"
+    business_name: "Open Deviations"
+    description: "Number of open deviations for the entity"
+    category: "count"
+    sample_values: [89, 76, 95]
+    
+  CRITICAL_DEVIATIONS:
+    data_type: "NUMBER"
+    business_name: "Critical Deviations"
+    description: "Number of critical risk deviations for the entity"
+    category: "count"
+    sample_values: [26, 30, 15]
+    
+  PRODUCTS_AFFECTED:
+    data_type: "NUMBER"
+    business_name: "Products Affected"
+    description: "Number of different products affected by deviations at the site"
+    category: "count"
+    sample_values: [15, 12, 18]
+    
+  # Dates and Timeline
+  DEVIATION_OPENED_DT:
+    data_type: "DATE"
+    business_name: "Deviation Opened Date"
+    description: "Date when the deviation was first identified and reported"
+    category: "date"
+    sample_values: ["2025-07-06", "2025-05-04", "2023-12-21"]
+    
+  DEVIATION_CLOSED_DT:
+    data_type: "DATE"
+    business_name: "Deviation Closed Date"
+    description: "Date when the deviation investigation and resolution was completed"
+    category: "date"
+    sample_values: ["2025-08-07", "2025-05-22", "2024-01-02"]
+    
+  CAPA_OPENED_DT:
+    data_type: "DATE"
+    business_name: "CAPA Opened Date"
+    description: "Date when the CAPA action plan was initiated"
+    category: "date"
+    sample_values: ["2023-12-11", "2023-10-08", "2025-03-28"]
+    
+  CAPA_CLOSED_DT:
+    data_type: "DATE"
+    business_name: "CAPA Closed Date"
+    description: "Date when the CAPA action was completed and verified"
+    category: "date"
+    sample_values: ["2024-01-17", "2023-10-21", "2025-05-05"]
+    
+  PLANNED_IMPLEMENTATION_DATE:
+    data_type: "DATE"
+    business_name: "CAPA Planned Implementation Date"
+    description: "Originally planned date for CAPA implementation completion"
+    category: "date"
+    sample_values: ["2024-01-16", "2023-10-17", "2025-05-02"]
+    
+  BATCH_START_DATE:
+    data_type: "DATE"
+    business_name: "Batch Start Date"
+    description: "Date when manufacturing batch production began"
+    category: "date"
+    sample_values: ["2023-01-01", "2025-06-29", "2023-12-20"]
+    
+  BATCH_END_DATE:
+    data_type: "DATE"
+    business_name: "Batch End Date"
+    description: "Date when manufacturing batch production was completed"
+    category: "date"
+    sample_values: ["2023-01-05", "2025-07-07", "2023-12-25"]
+    
+  OPERATION_START_DATE:
+    data_type: "DATE"
+    business_name: "Operation Start Date"
+    description: "Date when specific manufacturing operation began"
+    category: "date"
+    sample_values: ["2023-01-04", "2023-01-03"]
+    
+  OPERATION_END_DATE:
+    data_type: "DATE"
+    business_name: "Operation End Date"
+    description: "Date when specific manufacturing operation was completed"
+    category: "date"
+    sample_values: ["2023-01-04", "2023-01-03"]
+    
+  MONTH:
+    data_type: "DATE"
+    business_name: "Month"
+    description: "Month aggregation for trend analysis (first day of month)"
+    category: "date"
+    sample_values: ["2023-01-01", "2023-02-01", "2024-01-01"]
+    
+  # Duration and Time Metrics
+  DEVIATION_DT_TO_CLOSE:
+    data_type: "NUMBER"
+    business_name: "Days to Close Deviation"
+    description: "Number of days from deviation opening to closure"
+    category: "duration"
+    sample_values: [32, 18, 12]
+    unit: "days"
+    
+  CAPA_DT_TO_CLOSE:
+    data_type: "NUMBER"
+    business_name: "Days to Close CAPA"
+    description: "Number of days from CAPA opening to completion"
+    category: "duration"
+    sample_values: [37, 13, 38]
+    unit: "days"
+    
+  AVG_DAYS_TO_CLOSE:
+    data_type: "NUMBER"
+    business_name: "Average Days to Close"
+    description: "Average number of days to close deviations (aggregated metric)"
+    category: "duration"
+    sample_values: [25, 30, 45]
+    unit: "days"
+    
+  # Classification and Categories
+  DEVIATION_TYPE:
+    data_type: "TEXT"
+    business_name: "Deviation Type"
+    description: "Classification of deviation by type of issue or process area"
+    category: "classification"
+    sample_values: ["Process - Procedural", "Document", "Equipment - Calibration"]
+    valid_values: ["Process - Procedural", "Process - Operational", "Document", "Equipment - Calibration", "Equipment - Maintenance"]
+    
+  FINAL_RISK_CLASSIFICATION:
+    data_type: "TEXT"
+    business_name: "Risk Classification"
+    description: "Final assessed risk level of the deviation impact"
+    category: "classification"
+    sample_values: ["Minor", "Major", "Critical"]
+    valid_values: ["Minor", "Major", "Critical"]
+    
+  ROOT_CAUSE_CATEGORY:
+    data_type: "TEXT"
+    business_name: "Root Cause Category"
+    description: "High-level category of the underlying cause of the deviation"
+    category: "classification"
+    sample_values: ["Environmental", "Equipment Failure", "Human Error"]
+    valid_values: ["Environmental", "Equipment Failure", "Human Error", "Process Gap", "Material Issue"]
+    
+  CAPA_TYPE:
+    data_type: "TEXT"
+    business_name: "CAPA Type"
+    description: "Type of corrective or preventive action taken"
+    category: "classification"
+    sample_values: ["Preventive", "Correction", "Systemic"]
+    valid_values: ["Preventive", "Corrective", "Systemic"]
+    
+  EQUIPMENT_TYPE:
+    data_type: "TEXT"
+    business_name: "Equipment Type"
+    description: "Category or type of manufacturing equipment involved"
+    category: "classification"
+    sample_values: ["Centrifuge", "Autoclave", "Blender"]
+    
+  # Status Fields
+  DEVIATION_STATUS:
+    data_type: "TEXT"
+    business_name: "Deviation Status"
+    description: "Current status of the deviation in the resolution workflow"
+    category: "status"
+    sample_values: ["closed", "open", "in_progress"]
+    valid_values: ["open", "closed", "in_progress"]
+    
+  BATCH_STATUS:
+    data_type: "TEXT"
+    business_name: "Batch Status"
+    description: "Current status of the manufacturing batch"
+    category: "status"
+    sample_values: ["closed", "open", "in_progress"]
+    valid_values: ["open", "closed", "in_progress"]
+    
+  OPERATION_STATUS:
+    data_type: "TEXT"
+    business_name: "Operation Status"
+    description: "Status of the specific manufacturing operation"
+    category: "status"
+    sample_values: ["Completed", "In Progress", "Pending"]
+    valid_values: ["Completed", "In Progress", "Pending", "Failed"]
+    
+  # Scores and Metrics
+  FINAL_RISK_SCORE:
+    data_type: "FLOAT"
+    business_name: "Risk Score"
+    description: "Numerical risk assessment score (0-10 scale, higher = more risk)"
+    category: "score"
+    sample_values: [3.0, 1.0, 10.0]
+    range: "0-10"
+    interpretation: "0-3: Low Risk, 4-6: Medium Risk, 7-10: High Risk"
+    
+  CAPA_EFFECTIVENESS_SCORE:
+    data_type: "FLOAT"
+    business_name: "CAPA Effectiveness Score"
+    description: "Measure of how effective the CAPA action was (0-1 scale, higher = more effective)"
+    category: "score"
+    sample_values: [0.673, 0.838, 0.848]
+    range: "0-1"
+    interpretation: "0-0.6: Low Effectiveness, 0.6-0.8: Medium Effectiveness, 0.8-1.0: High Effectiveness"
+    
+  DEVIATION_RECURRENCE_SCORE:
+    data_type: "FLOAT"
+    business_name: "Recurrence Score"
+    description: "Likelihood score for deviation recurrence (0-1 scale, higher = more likely to recur)"
+    category: "score"
+    sample_values: [0.061, 0.073, 0.318]
+    range: "0-1"
+    
+  DEVIATION_SEVERITY_SCORE:
+    data_type: "FLOAT"
+    business_name: "Severity Score"
+    description: "Numerical assessment of deviation severity impact"
+    category: "score"
+    sample_values: []
+    range: "0-10"
+    
+  AVG_RISK_SCORE:
+    data_type: "FLOAT"
+    business_name: "Average Risk Score"
+    description: "Average risk score across multiple deviations (aggregated metric)"
+    category: "score"
+    sample_values: [3.536, 3.504, 3.608]
+    range: "0-10"
+    
+  AVG_EFFECTIVENESS:
+    data_type: "FLOAT"
+    business_name: "Average CAPA Effectiveness"
+    description: "Average effectiveness score across multiple CAPAs"
+    category: "score"
+    sample_values: [0.500, 0.496, 0.464]
+    range: "0-1"
+    
+  AVG_CAPA_EFFECTIVENESS:
+    data_type: "FLOAT"
+    business_name: "Average CAPA Effectiveness"
+    description: "Average CAPA effectiveness for aggregated data"
+    category: "score"
+    sample_values: [0.621, 0.590, 0.612]
+    range: "0-1"
+    
+  MIN_EFFECTIVENESS:
+    data_type: "FLOAT"
+    business_name: "Minimum Effectiveness"
+    description: "Lowest CAPA effectiveness score in the group"
+    category: "score"
+    sample_values: [0.011, 0.007, 0.009]
+    range: "0-1"
+    
+  MAX_EFFECTIVENESS:
+    data_type: "FLOAT"
+    business_name: "Maximum Effectiveness"
+    description: "Highest CAPA effectiveness score in the group"
+    category: "score"
+    sample_values: [0.998, 0.99, 0.997]
+    range: "0-1"
+    
+  # Count and Aggregation Fields
+  DEVIATION_COUNT:
+    data_type: "NUMBER"
+    business_name: "Deviation Count"
+    description: "Number of deviations in the aggregated period or group"
+    category: "count"
+    sample_values: [250, 244, 234]
+    
+  TOTAL_DEVIATIONS:
+    data_type: "NUMBER"
+    business_name: "Total Deviations"
+    description: "Total number of deviations for the entity (site, product, etc.)"
+    category: "count"
+    sample_values: [1297, 1197, 1089]
+    
+  TOTAL_CAPAS:
+    data_type: "NUMBER"
+    business_name: "Total CAPAs"
+    description: "Total number of CAPA actions for the group"
+    category: "count"
+    sample_values: [194, 203, 84]
+    
+  CRITICAL_COUNT:
+    data_type: "NUMBER"
+    business_name: "Critical Deviations Count"
+    description: "Number of deviations classified as critical risk"
+    category: "count"
+    sample_values: [26, 30, 15]
+    
+  MAJOR_COUNT:
+    data_type: "NUMBER"
+    business_name: "Major Deviations Count"
+    description: "Number of deviations classified as major risk"
+    category: "count"
+    sample_values: [150, 140, 120]
+    
+  MINOR_COUNT:
+    data_type: "NUMBER"
+    business_name: "Minor Deviations Count"
+    description: "Number of deviations classified as minor risk"
+    category: "count"
+    sample_values: [74, 74, 99]
+    
+  OPEN_COUNT:
+    data_type: "NUMBER"
+    business_name: "Open Deviations Count"
+    description: "Number of deviations currently open and unresolved"
+    category: "count"
+    sample_values: [100, 85, 120]
+    
+  CLOSED_COUNT:
+    data_type: "NUMBER"
+    business_name: "Closed Deviations Count"
+    description: "Number of deviations that have been resolved and closed"
+    category: "count"
+    sample_values: [150, 159, 114]
+    
+  OPEN_DEVIATIONS:
+    data_type: "NUMBER"
+    business_name: "Open Deviations"
+    description: "Number of open deviations for the entity"
+    category: "count"
+    sample_values: [89, 76, 95]
+    
+  CRITICAL_DEVIATIONS:
+    data_type: "NUMBER"
+    business_name: "Critical Deviations"
+    description: "Number of critical risk deviations for the entity"
+    category: "count"
+    sample_values: [26, 30, 15]
+    
+  HIGH_EFFECTIVENESS_COUNT:
+    data_type: "NUMBER"
+    business_name: "High Effectiveness CAPAs Count"
+    description: "Number of CAPAs with high effectiveness scores (>0.8)"
+    category: "count"
+    sample_values: [46, 32, 12]
+    
+  LOW_EFFECTIVENESS_COUNT:
+    data_type: "NUMBER"
+    business_name: "Low Effectiveness CAPAs Count"
+    description: "Number of CAPAs with low effectiveness scores (<0.6)"
+    category: "count"
+    sample_values: [118, 118, 55]
+    
+  PRODUCTS_AFFECTED:
+    data_type: "NUMBER"
+    business_name: "Products Affected"
+    description: "Number of different products affected by deviations at the site"
+    category: "count"
+    sample_values: [15, 12, 18]
+    
+  TOTAL_COUNT:
+    data_type: "NUMBER"
+    business_name: "Total Count"
+    description: "Total count for the risk classification or category"
+    category: "count"
+    sample_values: [2494, 2459, 1876]
+    
+  PERCENTAGE:
+    data_type: "NUMBER"
+    business_name: "Percentage"
+    description: "Percentage representation of the count within the total"
+    category: "percentage"
+    sample_values: [35.8, 35.3, 26.9]
+    unit: "percent"
+    
+  # Process and Manufacturing Information
+  OPERATION_NAME:
+    data_type: "TEXT"
+    business_name: "Operation Name"
+    description: "Name of the specific manufacturing operation or process step"
+    category: "process"
+    sample_values: ["Filling", "Visual Inspection", "Compression"]
+    
+  OPERATION_KEY:
+    data_type: "NUMBER"
+    business_name: "Operation Key"
+    description: "Numeric identifier for the manufacturing operation"
+    category: "process"
+    sample_values: [7, 10, 3]
+    
+  PROCESS_NM:
+    data_type: "TEXT"
+    business_name: "Process Name"
+    description: "Name of the broader manufacturing process"
+    category: "process"
+    sample_values: ["Packaging", "Filling", "Granulation"]
+    
+  PROJ_NM:
+    data_type: "TEXT"
+    business_name: "Project Name"
+    description: "Manufacturing project or product line name"
+    category: "process"
+    sample_values: ["Solid_Dose", "Biotech_Injectables", "Sterile_Fill"]
+    
+  IS_CRITICAL:
+    data_type: "BOOLEAN"
+    business_name: "Is Critical Operation"
+    description: "Indicates whether the operation is critical to product quality"
+    category: "process"
+    sample_values: [true, false]
+    
+  # Detailed Descriptions and Summaries
+  DEVIATION_DESCRIPTION:
+    data_type: "TEXT"
+    business_name: "Deviation Description"
+    description: "Detailed description of what happened during the deviation"
+    category: "description"
+    sample_values: ["During a planned in the Packaging area, the auditor noted an abnormal trend..."]
+    
+  DEVIATION_INITIAL_ASSESSMENT_SUMMARY:
+    data_type: "TEXT"
+    business_name: "Initial Assessment Summary"
+    description: "Summary of the initial assessment and immediate actions taken"
+    category: "description"
+    sample_values: ["Preliminary assessment indicates the deviation likely originated from..."]
+    
+  DEVIATION_INVESTIGATION_SUMMARY:
+    data_type: "TEXT"
+    business_name: "Investigation Summary"
+    description: "Summary of the detailed investigation findings and root cause analysis"
+    category: "description"
+    sample_values: ["The investigation traced the event to Granulation where control of..."]
+    
+  ROOT_CAUSE_DESCRIPTION:
+    data_type: "TEXT"
+    business_name: "Root Cause Description"
+    description: "Detailed explanation of the root cause category and contributing factors"
+    category: "description"
+    sample_values: ["Factors related to ambient or surrounding conditions like temperature..."]
+    
+  CAPA_NAME:
+    data_type: "TEXT"
+    business_name: "CAPA Name"
+    description: "Short name or identifier for the CAPA action"
+    category: "description"
+    sample_values: ["CAPA_5246", "CAPA_5077", "CAPA_5836"]
+    
+  CAPA_SUMMARY:
+    data_type: "TEXT"
+    business_name: "CAPA Summary"
+    description: "Brief summary of the corrective or preventive action taken"
+    category: "description"
+    sample_values: ["Preventive action for Granulation deviation."]
+    
+  CAPA_DESCRIPTION:
+    data_type: "TEXT"
+    business_name: "CAPA Description"
+    description: "Detailed description of the CAPA action plan and implementation"
+    category: "description"
+    sample_values: ["This CAPA addresses a document deviation identified during..."]
+    
+  CLUSTER_NAME:
+    data_type: "TEXT"
+    business_name: "Deviation Cluster Name"
+    description: "Name of the deviation pattern cluster or grouping"
+    category: "description"
+    sample_values: ["Sterilization Parameter Instability", "Vacuum Level Control Deviations"]
+    
+  CLUSTER_DESCRIPTION:
+    data_type: "TEXT"
+    business_name: "Cluster Description"
+    description: "Detailed description of the deviation cluster characteristics and patterns"
+    category: "description"
+    sample_values: ["This cluster of deviations primarily occurs in the Sterilization process..."]
+    
+  SERIES_NAME:
+    data_type: "TEXT"
+    business_name: "Series Name"
+    description: "Name and description of the deviation series pattern"
+    category: "description"
+    sample_values: ["Series_29_0: Environmental Factors", "Series_6_1: Calibration Drift"]
+    
+  MICROCLUSTER_SUMMARY:
+    data_type: "TEXT"
+    business_name: "Microcluster Summary"
+    description: "Summary of smaller deviation pattern groupings and their characteristics"
+    category: "description"
+    sample_values: ["This series captures repeated packaging process deviations caused by..."]
+
+# Data type categories for dynamic analysis
+data_type_categories:
+  categorical:
+    - "TEXT with limited unique values"
+    - "BOOLEAN"
+    - "Status fields"
+    - "Classification fields"
+  
+  numerical:
+    - "NUMBER"
+    - "FLOAT"
+    - "Score fields"
+    - "Count fields"
+  
+  temporal:
+    - "DATE"
+    - "TIMESTAMP"
+    - "Fields ending with _DT"
+  
+  descriptive:
+    - "Long TEXT fields"
+    - "Description fields"
+    - "Summary fields"
+
+# Business concepts for user queries
+business_concepts:
+  deviations:
+    description: "Quality issues or unexpected events during pharmaceutical manufacturing that require investigation and resolution"
+    primary_table: "DEVIATION_AGGREGATION_DATA"
+    key_metrics: ["count", "risk_score", "days_to_close", "status"]
+    date_column: "DEVIATION_OPENED_DT"
+    id_column: "PR_ID"
+    
+  capa:
+    description: "Corrective and Preventive Actions taken to address root causes and prevent recurrence of quality issues"
+    primary_table: "CAPA_AGGREGATION_DATA"
+    key_metrics: ["effectiveness_score", "type", "days_to_close"]
+    date_column: "CAPA_OPENED_DT"
+    id_column: "CAPA_ID"
+    
+  manufacturing:
+    description: "Production processes, batches, operations, and equipment involved in pharmaceutical manufacturing"
+    primary_table: "BATCH_DETAILS"
+    key_metrics: ["batch_status", "operation_status", "equipment_type"]
+    date_column: "BATCH_START_DATE"
+    id_column: "BATCH_ID"
+    
+  quality:
+    description: "Quality management metrics including risk assessment, compliance, and performance indicators"
+    primary_table: "DEVIATION_AGGREGATION_DATA"
+    key_metrics: ["risk_classification", "effectiveness", "compliance_status"]
+    date_column: "DEVIATION_OPENED_DT"
+    id_column: "PR_ID"
+    
+  sites:
+    description: "Manufacturing facilities and their performance across different geographic locations"
+    primary_table: "VW_SITE_PERFORMANCE_SUMMARY"
+    key_metrics: ["total_deviations", "avg_risk_score", "avg_effectiveness"]
+    date_column: null
+    id_column: "SITE_NAME"
+    
+  # New business concepts for extended capabilities
+  equipment:
+    description: "Manufacturing equipment, calibration, and maintenance tracking"
+    primary_table: "VW_MES_DIM_EQUIPMENT"
+    key_metrics: ["equipment_type", "calibration_status", "make_model"]
+    date_column: "CALIBRATION_DUE_DATE"
+    id_column: "EQUIPMENT_KEY"
+    
+  products:
+    description: "Product information including dosage forms, strengths, and market data"
+    primary_table: "VW_MES_DIM_PRODUCT"
+    key_metrics: ["dosage_form", "strength", "market"]
+    date_column: null
+    id_column: "PRODUCT_KEY"
+    
+  operations:
+    description: "Manufacturing operations and process steps"
+    primary_table: "VW_MES_DIM_OPERATION"
+    key_metrics: ["operation_type", "criticality", "category"]
+    date_column: null
+    id_column: "OPERATION_KEY"
+    
+  patterns:
+    description: "Deviation patterns, clusters, and series analysis"
+    primary_table: "DEVIATION_AGGREGATION_DATA"
+    key_metrics: ["cluster_analysis", "series_patterns", "recurrence"]
+    date_column: "DEVIATION_OPENED_DT"
+    id_column: "SERIES_ID"
+    
+  geography:
+    description: "Geographic analysis by regions, countries, and site locations"
+    primary_table: "VW_MES_DIM_SITE"
+    key_metrics: ["regional_performance", "country_analysis", "site_distribution"]
+    date_column: null
+    id_column: "SITE_KEY"
+    
+  personnel:
+    description: "Personnel responsibility, roles, and organizational structure"
+    primary_table: "VW_DIM_DEVIATION"
+    key_metrics: ["responsibility_tracking", "role_analysis", "department_performance"]
+    date_column: null
+    id_column: "RESP_NM"
+
+# Query type to table mapping
+query_mappings:
+  transactional:
+    capa_focused:
+      primary_table: "CAPA_AGGREGATION_DATA"
+      columns:
+        - name: "CAPA_ID"
+          alias: "CAPA_ID"
+          order: 1
+        - name: "CAPA_OPENED_DT"
+          alias: "CAPA_DATE"
+          format: "TO_CHAR(CAPA_OPENED_DT, 'YYYY-MM-DD')"
+          order: 2
+        - name: "CAPA_DESCRIPTION"
+          alias: "CAPA_DESCRIPTION"
+          order: 3
+        - name: "PR_ID"
+          alias: "PR_ID"
+          order: 4
+        - name: "CAPA_EFFECTIVENESS_SCORE"
+          alias: "CAPA_EFFECTIVENESS_SCORE"
+          order: 5
+        - name: "CAPA_TYPE"
+          alias: "CAPA_TYPE"
+          order: 6
+        - name: "SITE_NAME"
+          alias: "SITE_NAME"
+          order: 7
+        - name: "PRODUCT_NAME"
+          alias: "PRODUCT_NAME"
+          order: 8
+      time_filter_column: "CAPA_OPENED_DT"
+      order_by: "CAPA_OPENED_DT DESC"
+      
+    deviation_focused:
+      primary_table: "DEVIATION_AGGREGATION_DATA"
+      columns:
+        - name: "PR_ID"
+          alias: "PR_ID"
+          order: 1
+        - name: "DEVIATION_OPENED_DT"
+          alias: "DEVIATION_DATE"
+          format: "TO_CHAR(DEVIATION_OPENED_DT, 'YYYY-MM-DD')"
+          order: 2
+        - name: "DEVIATION_DESCRIPTION"
+          alias: "DEVIATION_DESCRIPTION"
+          order: 3
+        - name: "ROOT_CAUSE_CATEGORY"
+          alias: "ROOT_CAUSE_CATEGORY"
+          order: 4
+        - name: "DEVIATION_STATUS"
+          alias: "DEVIATION_STATUS"
+          order: 5
+        - name: "FINAL_RISK_CLASSIFICATION"
+          alias: "FINAL_RISK_CLASSIFICATION"
+          order: 6
+        - name: "FINAL_RISK_SCORE"
+          alias: "FINAL_RISK_SCORE"
+          order: 7
+        - name: "SITE_NAME"
+          alias: "SITE_NAME"
+          order: 8
+        - name: "PRODUCT_NAME"
+          alias: "PRODUCT_NAME"
+          order: 9
+      time_filter_column: "DEVIATION_OPENED_DT"
+      order_by: "DEVIATION_OPENED_DT DESC"
+
+# System capabilities for meta-information queries
+system_capabilities:
+  available_information:
+    - "Deviation tracking and analysis across 9 manufacturing sites"
+    - "CAPA effectiveness monitoring and trending"
+    - "Risk assessment and classification data"
+    - "Manufacturing batch and operation details"
+    - "Root cause analysis and pattern identification"
+    - "Site performance comparisons and benchmarking"
+    - "Timeline and duration metrics for resolution tracking"
+    - "Equipment and process-specific deviation patterns"
+    - "Geographic analysis by region and country"
+    - "Deviation clustering and series pattern analysis"
+    - "Personnel responsibility tracking"
+    - "Project and process context information"
+    - "MES (Manufacturing Execution System) dimensional data"
+    - "Equipment calibration and maintenance tracking"
+    - "Product dosage forms and market information"
+    - "Organizational hierarchy and department data"
+    
+  query_types:
+    data_facts: "Specific data retrieval with tables showing exact values"
+    visualization: "Charts and graphs for visual data representation"
+    insights: "Analytical conclusions with natural language explanations"
+    meta_information: "Information about available data and system capabilities"
+    
+  chart_types:
+    line: "Time-based trends and patterns over periods"
+    bar: "Comparisons between categories (sites, products, types)"
+    pie: "Distribution breakdowns and proportional analysis"

@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>LUMINA - Pharmaceutical Deviation Management v2.9 - FIXED PANEL BOUNDARIES</title>
+    <!-- Cache buster: 2026-01-12-17:15-PANEL-BOUNDARIES -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #2d3748;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .main-container {
+            text-align: center;
+            background: white;
+            padding: 60px 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            max-width: 600px;
+            width: 90%;
+        }
+
+        .logo {
+            font-size: 48px;
+            font-weight: bold;
+            color: #2563eb;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 18px;
+            color: #64748b;
+            margin-bottom: 30px;
+        }
+
+        .description {
+            font-size: 16px;
+            color: #475569;
+            line-height: 1.6;
+            margin-bottom: 40px;
+        }
+
+        .chat-button {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            font-size: 18px;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+        }
+        .chat-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(37, 99, 235, 0.4);
+        }
+
+        .chat-button:active {
+            transform: translateY(0);
+        }
+
+        /* AI Chat Popup - Simplified to single size */
+        .ai-chat-popup {
+            display: none !important; /* Force hide initially */
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            right: 0;
+            z-index: 10000;
+        }
+
+        .ai-chat-popup.show {
+            display: block !important; /* Force show when needed */
+        }
+
+        .ai-chat-container {
+            position: relative;
+            width: 75vw;
+            max-width: 75vw; /* Prevent expansion beyond viewport */
+            height: 100vh;
+            background: white;
+            display: flex;
+            overflow: hidden; /* Prevent content from expanding container */
+            box-shadow: -5px 0 15px rgba(0,0,0,0.1);
+            border-left: 1px solid #e2e8f0;
+        }
+
+        .ai-chat-left {
+            flex: 0 0 40%;
+            max-width: 40%; /* Prevent expansion beyond allocated space */
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+            position: relative;
+            padding-top: 60px; /* Space for absolute header */
+            overflow: hidden; /* Prevent content from expanding panel */
+        }
+
+        .ai-chat-left.expanded {
+            flex: 1;
+        }
+
+        .ai-chat-header {
+            background: #2563eb;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 10;
+            border-bottom: 1px solid #1d4ed8;
+        }
+
+        .ai-chat-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .ai-chat-controls {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .ai-chat-clear-btn,
+        .ai-chat-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 4px;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 28px;
+            height: 28px;
+        }
+
+        .ai-chat-clear-btn:hover,
+        .ai-chat-close:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .ai-chat-clear-btn {
+            font-size: 16px;
+        }
+
+        .ai-chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto; /* Vertical scrollbar for long conversations */
+            background: #f8fafc;
+        }
+
+        /* Custom scrollbar for messages panel (vertical only) */
+        .ai-chat-messages::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .ai-chat-messages::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+
+        .ai-chat-messages::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+
+        .ai-chat-messages::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        .ai-chat-input-area {
+            padding: 20px;
+            border-top: 1px solid #e2e8f0;
+            background: white;
+        }
+
+        .ai-chat-input-container {
+            display: flex;
+            gap: 10px;
+        }
+
+        .ai-chat-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .ai-chat-input:focus {
+            border-color: #2563eb;
+        }
+
+        .ai-chat-send {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+
+        .ai-chat-send:hover {
+            background: #1d4ed8;
+        }
+
+        .ai-chat-send:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        .ai-chat-right {
+            flex: 0 0 60%;
+            background: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+            position: relative;
+            padding-top: 60px; /* Space for absolute header */
+            max-width: 60%; /* Prevent expansion beyond allocated space */
+            overflow: hidden; /* Prevent content from expanding panel */
+        }
+
+        .ai-chat-right.collapsed {
+            flex: 0;
+            min-width: 0;
+            overflow: hidden;
+        }
+
+        .ai-chat-right-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #e2e8f0;
+            background: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .ai-chat-right-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .ai-chat-panel-toggle {
+            background: none;
+            border: none;
+            color: #6b7280;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 4px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 28px;
+            height: 28px;
+        }
+
+        .ai-chat-panel-toggle:hover {
+            background: #f3f4f6;
+            color: #374151;
+        }
+
+        .ai-chat-right.collapsed .ai-chat-right-header {
+            padding: 15px 10px;
+        }
+
+        .ai-chat-right.collapsed .ai-chat-right-title {
+            display: none;
+        }
+
+        .ai-chat-right-content {
+            flex: 1;
+            padding: 20px;
+            overflow-x: scroll; /* Always show horizontal scrollbar */
+            overflow-y: auto; /* Vertical scrolling when needed */
+            background: white;
+            height: calc(100vh - 60px); /* Full height minus header */
+            width: 100%; /* Take full width of parent */
+            max-width: 100%; /* Don't exceed parent width */
+            min-width: 0; /* Allow content to shrink */
+            position: relative; /* For absolute positioning of ::after */
+            box-sizing: border-box; /* Include padding in width calculation */
+        }
+
+        /* Force horizontal scrollbar to always be visible at bottom of panel */
+        .ai-chat-right-content::-webkit-scrollbar {
+            width: 12px;
+            height: 16px !important; /* Prominent horizontal scrollbar */
+        }
+
+        .ai-chat-right-content::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 6px;
+        }
+
+        .ai-chat-right-content::-webkit-scrollbar-thumb {
+            background: #6b7280; /* Darker for better visibility */
+            border-radius: 6px;
+            border: 2px solid #f1f5f9;
+        }
+
+        .ai-chat-right-content::-webkit-scrollbar-thumb:hover {
+            background: #374151;
+        }
+
+        .ai-chat-right-content::-webkit-scrollbar-corner {
+            background: #f1f5f9;
+        }
+
+        /* Firefox scrollbar styling */
+        .ai-chat-right-content {
+            scrollbar-width: auto;
+            scrollbar-color: #6b7280 #f1f5f9;
+        }
+
+        .message {
+            margin-bottom: 16px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            max-width: 80%;
+            word-wrap: break-word;
+        }
+
+        .message.user {
+            background: #2563eb;
+            color: white;
+            margin-left: auto;
+        }
+
+        .message.assistant {
+            background: white;
+            border: 1px solid #e2e8f0;
+            line-height: 1.6;
+            white-space: normal;
+            word-wrap: break-word;
+        }
+
+        .message.assistant strong {
+            color: #1f2937;
+            font-weight: 600;
+        }
+
+        .message.assistant div {
+            margin: 8px 0;
+        }
+
+        /* Better formatting for structured responses */
+        .message.assistant .section-header {
+            margin: 16px 0 8px 0;
+            font-weight: bold;
+            color: #1f2937;
+            font-size: 16px;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 4px;
+            display: block;
+        }
+
+        .message.assistant .bullet-point {
+            margin-left: 20px;
+            margin-bottom: 6px;
+            color: #374151;
+            display: block;
+        }
+
+        /* Clickable example queries */
+        .example-query {
+            color: #2563eb;
+            cursor: pointer;
+            text-decoration: none;
+            padding: 2px 4px;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+            display: inline-block;
+        }
+
+        .example-query:hover {
+            background-color: #eff6ff;
+            text-decoration: underline;
+            transform: translateX(2px);
+            box-shadow: 0 1px 3px rgba(37, 99, 235, 0.2);
+        }
+
+        .message.processing {
+            background: #f3f4f6;
+            color: #6b7280;
+            font-style: italic;
+        }
+
+        .message.system {
+            background: #eff6ff;
+            color: #1e40af;
+            border: 1px solid #bfdbfe;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .suggestions {
+            margin-top: 16px;
+        }
+
+        .suggestions-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 8px;
+        }
+
+        .suggestion-button {
+            display: inline-block;
+            background: #e5e7eb;
+            color: #374151;
+            padding: 6px 12px;
+            margin: 4px 4px 4px 0;
+            border-radius: 16px;
+            font-size: 12px;
+            cursor: pointer;
+            border: none;
+            transition: background 0.2s;
+        }
+
+        .suggestion-button:hover {
+            background: #d1d5db;
+        }
+
+        /* DYNAMIC TABLE STYLES - v3.1 - FORCE MINIMUM WIDTH FOR SCROLLING */
+        .data-table {
+            width: auto; /* Auto-discover width based on content */
+            min-width: max(fit-content, 1500px); /* Force minimum width to ensure scrolling */
+            border-collapse: collapse;
+            margin-top: 16px;
+            font-size: 12px;
+            table-layout: auto; /* Auto-size columns based on content */
+            white-space: nowrap; /* Prevent text wrapping by default */
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 8px 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            border-right: 1px solid #e2e8f0;
+            vertical-align: top;
+            font-size: 11px;
+            line-height: 1.3;
+            white-space: nowrap; /* No wrapping by default - auto-discover width */
+        }
+        
+        .data-table th {
+            background-color: #f8fafc;
+            font-weight: 600;
+            color: #374151;
+            font-size: 10px;
+            padding: 8px 6px;
+            position: sticky;
+            top: 0;
+            z-index: 1;
+            white-space: pre-line; /* Allow line breaks in headers */
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        /* Auto-sizing for normal columns - let content determine width */
+        .data-table th:not(.description-column),
+        .data-table td:not(.description-column) {
+            width: auto; /* Auto-size based on content */
+            min-width: 80px; /* Minimum readable width */
+            max-width: none; /* No maximum - let content expand */
+        }
+
+        /* Fixed width for description columns only */
+        .data-table .description-column {
+            width: 250px !important; /* Fixed width for descriptions */
+            min-width: 250px;
+            max-width: 250px;
+            white-space: normal; /* Allow text wrapping in descriptions */
+            word-wrap: break-word;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        /* Tooltip for long descriptions */
+        .data-table .description-column:hover {
+            overflow: visible;
+            background-color: #f9fafb;
+            z-index: 10;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        .data-table th:last-child,
+        .data-table td:last-child {
+            border-right: none;
+        }
+
+        /* Table container - SIMPLIFIED (scrollbar handled by panel) */
+        .table-container {
+            overflow: visible; /* No scrolling on container - handled by panel */
+            width: auto; /* Auto width */
+            height: auto; /* Auto height */
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            margin-top: 16px;
+            background: white;
+            display: inline-block; /* Allow table to expand beyond container */
+            min-width: 100%; /* At least full container width */
+        }
+
+        .chart-container {
+            margin-top: 16px;
+            background: white;
+            padding: 16px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            height: 350px;
+            width: 100%;
+        }
+
+        .chart-container canvas {
+            max-height: 300px !important;
+            height: 300px !important;
+        }
+
+        @media (max-width: 768px) {
+            .ai-chat-container {
+                width: 85vw !important;
+            }
+
+            .ai-chat-left,
+            .ai-chat-right {
+                flex-direction: column;
+            }
+
+            .ai-chat-left {
+                flex: 0 0 40% !important;
+            }
+
+            .ai-chat-right {
+                flex: 0 0 60% !important;
+                border-top: 1px solid #e2e8f0;
+                border-right: none;
+            }
+
+            .ai-chat-right.collapsed {
+                max-height: 50px;
+                flex: 0 !important;
+            }
+
+            .data-table {
+                font-size: 9px;
+                min-width: 400px;
+            }
+
+            .data-table th,
+            .data-table td {
+                padding: 4px 3px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .ai-chat-container {
+                width: 100vw !important;
+            }
+
+            .ai-chat-right.collapsed {
+                max-height: 45px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="logo">LUMINA</div>
+        <div class="subtitle">Pharmaceutical Deviation Management System</div>
+        <div class="description">
+            Intelligent AI-powered analysis of pharmaceutical deviations, CAPA effectiveness, 
+            and manufacturing performance. Ask questions in natural language and get instant 
+            insights from your quality data.
+        </div>
+        <button class="chat-button" onclick="openAIChat()">
+            🤖 Start AI Assistant
+        </button>
+    </div>
+
+    <!-- AI Chat Popup -->
+    <div id="aiChatPopup" class="ai-chat-popup">
+        <div class="ai-chat-container">
+            <!-- Header spanning full width -->
+            <div class="ai-chat-header">
+                <div class="ai-chat-title">🤖 AI Assistant</div>
+                <div class="ai-chat-controls">
+                    <button id="expandRightPanelBtn" class="ai-chat-clear-btn" onclick="toggleRightPanel()" title="Show right panel" style="display: none;">📊</button>
+                    <button id="collapseRightPanelBtn" class="ai-chat-clear-btn" onclick="toggleRightPanel()" title="Hide right panel">⮜</button>
+                    <button class="ai-chat-close" onclick="closeAIChat()" title="Close chat">&times;</button>
+                </div>
+            </div>
+            <div class="ai-chat-left">
+                <div class="ai-chat-messages" id="aiChatMessages">
+                    <div class="message assistant">
+                        <strong>Welcome to LUMINA AI Assistant v2.3!</strong><br><br>
+                        I can help you analyze pharmaceutical deviation data. Here are some examples:
+                        <br><br>
+                        • <span class="example-query" onclick="sendExampleQuery('What information can I get about deviations')">"What information can I get about deviations"</span><br>
+                        • <span class="example-query" onclick="sendExampleQuery('What can you tell me about CAPA data')">"What can you tell me about CAPA data"</span><br>
+                        • <span class="example-query" onclick="sendExampleQuery('List high-risk deviations from last 3 months')">"List high-risk deviations from last 3 months"</span><br>
+                        • <span class="example-query" onclick="sendExampleQuery('List CAPAs from last month')">"List CAPAs from last month"</span><br>
+                        • <span class="example-query" onclick="sendExampleQuery('Show deviation trends over time')">"Show deviation trends over time"</span><br>
+                        • <span class="example-query" onclick="sendExampleQuery('Distribution of deviations by site')">"Distribution of deviations by site"</span><br>
+                        • <span class="example-query" onclick="sendExampleQuery('Provide insights about recent deviations')">"Provide insights about recent deviations"</span><br>
+                        • <span class="example-query" onclick="sendExampleQuery('Analyze CAPA effectiveness patterns')">"Analyze CAPA effectiveness patterns"</span><br><br>
+                        
+                        What would you like to analyze?
+                    </div>
+                </div>
+                <div class="ai-chat-input-area">
+                    <div class="ai-chat-input-container">
+                        <input type="text" id="aiChatInput" class="ai-chat-input" 
+                               placeholder="Ask me about deviations, trends, CAPA analysis..." 
+                               onkeypress="handleAIKeyPress(event)">
+                        <button id="aiChatSend" class="ai-chat-send" onclick="sendAIMessage()">Send</button>
+                    </div>
+                </div>
+            </div>
+            <div class="ai-chat-right" id="aiChatRight">
+                <div class="ai-chat-right-content" id="aiChatRightContent">
+                    <p style="color: #6b7280; text-align: center; margin-top: 40px;">
+                        Charts and tables will appear here when you ask data questions.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Debug timestamp to check if file is updated - VERSION 24 - FIXED PANEL BOUNDARIES - 2026-01-12 17:15:00
+        console.log('Dashboard loaded at:', new Date().toISOString(), 'LUMINA AI Assistant v2.9 - FIXED PANEL BOUNDARIES');
+        
+        // Alert to confirm new version is loaded
+        setTimeout(() => {
+            console.log('🎉 NEW INTERFACE VERSION LOADED - Fixed panel boundaries and overflow');
+        }, 1000);
+        
+        let currentChart = null;
+        let rightPanelCollapsed = false;
+
+        function openAIChat() {
+            const popup = document.getElementById('aiChatPopup');
+            popup.classList.add('show');
+            popup.style.display = 'block';
+            document.getElementById('aiChatInput').focus();
+        }
+
+        function toggleRightPanel() {
+            const rightPanel = document.getElementById('aiChatRight');
+            const leftPanel = document.querySelector('.ai-chat-left');
+            const expandBtn = document.getElementById('expandRightPanelBtn');
+            const collapseBtn = document.getElementById('collapseRightPanelBtn');
+            
+            rightPanelCollapsed = !rightPanelCollapsed;
+            
+            if (rightPanelCollapsed) {
+                rightPanel.classList.add('collapsed');
+                leftPanel.classList.add('expanded');
+                expandBtn.style.display = 'block';
+                collapseBtn.style.display = 'none';
+            } else {
+                rightPanel.classList.remove('collapsed');
+                leftPanel.classList.remove('expanded');
+                expandBtn.style.display = 'none';
+                collapseBtn.style.display = 'block';
+            }
+        }
+
+        function autoOpenRightPanel() {
+            if (rightPanelCollapsed) {
+                console.log('Auto-opening right panel for data display');
+                toggleRightPanel();
+            }
+        }
+
+        function roundNumber(value) {
+            if (typeof value === 'number') {
+                return Math.round(value * 100) / 100;
+            }
+            if (typeof value === 'string') {
+                // Skip date strings (contain dashes)
+                if (value.includes('-') || value.includes('/')) {
+                    return value;
+                }
+                const num = parseFloat(value);
+                if (!isNaN(num)) {
+                    return Math.round(num * 100) / 100;
+                }
+            }
+            return value;
+        }
+
+        function sendExampleQuery(query) {
+            // Set the query in the input field
+            const input = document.getElementById('aiChatInput');
+            input.value = query;
+            
+            // Send the message
+            sendAIMessage();
+        }
+
+        function closeAIChat() {
+            const popup = document.getElementById('aiChatPopup');
+            popup.classList.remove('show');
+            popup.style.display = 'none';
+        }
+
+        function handleAIKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendAIMessage();
+            }
+        }
+
+        async function sendAIMessage() {
+            const input = document.getElementById('aiChatInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+
+            const messagesContainer = document.getElementById('aiChatMessages');
+            const sendButton = document.getElementById('aiChatSend');
+            
+            // Add user message
+            addMessage('user', message);
+            
+            // Clear input and disable send button
+            input.value = '';
+            sendButton.disabled = true;
+            sendButton.textContent = 'Processing...';
+            
+            // Add processing message
+            const processingMsg = addMessage('processing', 'AI is analyzing your query...');
+            
+            try {
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ 
+                        message: message
+                    })
+                });
+                
+                const data = await response.json();
+                
+                console.log('API Response:', data);
+                
+                // Remove processing message
+                processingMsg.remove();
+                
+                // Add AI response
+                addMessage('assistant', data.response);
+                
+                // Add suggestions if available
+                if (data.suggestions && data.suggestions.length > 0) {
+                    addSuggestions(data.suggestions);
+                }
+                
+                // Handle right panel content
+                console.log('Checking right panel conditions:', {
+                    show_in_right_panel: data.show_in_right_panel,
+                    has_data: !!(data.data && data.data.length > 0),
+                    has_chart_config: !!data.chart_config
+                });
+                
+                if (data.show_in_right_panel && (data.data || data.chart_config)) {
+                    console.log('Calling updateRightPanel');
+                    updateRightPanel(data);
+                } else {
+                    console.log('Not updating right panel - conditions not met');
+                }
+                
+            } catch (error) {
+                console.error('Error:', error);
+                processingMsg.remove();
+                addMessage('assistant', 'Sorry, I encountered an error processing your request. Please try again.');
+            } finally {
+                sendButton.disabled = false;
+                sendButton.textContent = 'Send';
+            }
+        }
+
+        function addMessage(type, content) {
+            const messagesContainer = document.getElementById('aiChatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            
+            console.log('Adding message:', type, content.substring(0, 100));
+            console.log('Contains section-header:', content.includes('<div class="section-header">'));
+            
+            // For meta-information responses, use HTML directly
+            // For other responses, format text to HTML
+            if (content.includes('<div class="section-header">')) {
+                console.log('Using HTML directly');
+                messageDiv.innerHTML = content;
+            } else {
+                console.log('Formatting text to HTML');
+                const formattedContent = formatTextToHtml(content);
+                messageDiv.innerHTML = formattedContent;
+            }
+            
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            return messageDiv;
+        }
+
+        function formatTextToHtml(text) {
+            if (!text) return '';
+            
+            console.log('=== FORMATTING DEBUG ===');
+            console.log('Input text:', text);
+            console.log('Contains ||:', text.includes('||'));
+            
+            // Split text by || separator instead of newlines
+            const lines = text.split('||');
+            console.log('Number of lines:', lines.length);
+            let formattedLines = [];
+            
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i].trim();
+                console.log(`Line ${i}:`, line);
+                
+                // Skip empty lines
+                if (line === '') {
+                    formattedLines.push('<br>');
+                    continue;
+                }
+                
+                // Check if line starts with emoji and has **bold** (section header)
+                const headerMatch = line.match(/^([🔍📊⚠️🏭📋👥📅📈🔗💡🎯🚀]+)\s+\*\*(.*?)\*\*(.*)$/);
+                if (headerMatch) {
+                    const formatted = `<div class="section-header">${headerMatch[1]} ${headerMatch[2]}</div>`;
+                    console.log('Header match:', formatted);
+                    formattedLines.push(formatted);
+                    continue;
+                }
+                
+                // Check if line starts with bullet point
+                const bulletMatch = line.match(/^- (.+)$/);
+                if (bulletMatch) {
+                    const formatted = `<div class="bullet-point">• ${bulletMatch[1]}</div>`;
+                    console.log('Bullet match:', formatted);
+                    formattedLines.push(formatted);
+                    continue;
+                }
+                
+                // Regular line - just convert **bold** to <strong>
+                let formattedLine = line.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                console.log('Regular line:', formattedLine);
+                formattedLines.push(formattedLine);
+            }
+            
+            // Join lines with <br> and clean up
+            const result = formattedLines.join('<br>')
+                .replace(/(<br>){3,}/g, '<br><br>')
+                .replace(/^<br>/, '')
+                .replace(/<br>$/, '');
+            
+            console.log('Final result:', result);
+            console.log('=== END DEBUG ===');
+            return result;
+        }
+
+        function addSuggestions(suggestions) {
+            const messagesContainer = document.getElementById('aiChatMessages');
+            const suggestionsDiv = document.createElement('div');
+            suggestionsDiv.className = 'suggestions';
+            
+            let html = '<div class="suggestions-title">💡 You might also ask:</div>';
+            suggestions.forEach(suggestion => {
+                html += `<button class="suggestion-button" onclick="applySuggestion('${suggestion.replace(/'/g, "\\'")}')">${suggestion}</button>`;
+            });
+            
+            suggestionsDiv.innerHTML = html;
+            messagesContainer.appendChild(suggestionsDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function applySuggestion(suggestion) {
+            document.getElementById('aiChatInput').value = suggestion;
+            sendAIMessage();
+        }
+
+        function updateRightPanel(data) {
+            console.log('updateRightPanel called with data:', data);
+            
+            const rightContent = document.getElementById('aiChatRightContent');
+            rightContent.innerHTML = '';
+
+            // Check if we should show anything in right panel
+            if (!data.show_in_right_panel) {
+                rightContent.innerHTML = '<p style="color: #6b7280; text-align: center; margin-top: 40px;">Charts and tables will appear here when you ask data questions.</p>';
+                return;
+            }
+
+            // Auto-open right panel if it's collapsed and we have data to show
+            if (data.show_in_right_panel && (data.data || data.chart_config)) {
+                autoOpenRightPanel();
+            }
+
+            // For visualization queries, prioritize chart over table
+            const isVisualizationQuery = data.query_type === 'visualization' || 
+                                       data.query_type === 'trends' || 
+                                       data.query_type === 'analysis';
+            const isInsightsQuery = data.query_type === 'insights';
+            
+            // Add chart if available (always first) - but NOT for insights queries
+            if (data.chart_config && !isInsightsQuery) {
+                console.log('Creating chart with config:', data.chart_config);
+                
+                const chartContainer = document.createElement('div');
+                chartContainer.className = 'chart-container';
+                chartContainer.innerHTML = `<h4>📈 ${data.chart_config.title || 'Chart'}</h4>`;
+                
+                const chartId = 'aiChart_' + Date.now(); // Unique ID
+                const canvas = document.createElement('canvas');
+                canvas.id = chartId;
+                chartContainer.appendChild(canvas);
+                rightContent.appendChild(chartContainer);
+                
+                // Create chart
+                setTimeout(() => createChart(data.chart_config, chartId), 100);
+            }
+
+            // Add data table only if:
+            // 1. It's an insights query (ALWAYS show data for analysis), OR
+            // 2. There's NO chart configuration (no chart to show), OR
+            // 3. User explicitly asked for data/table in their query
+            const shouldShowTable = isInsightsQuery ||
+                                   !data.chart_config || 
+                                   (data.user_query && (
+                                       data.user_query.toLowerCase().includes('data') ||
+                                       data.user_query.toLowerCase().includes('table') ||
+                                       data.user_query.toLowerCase().includes('dane') ||
+                                       data.user_query.toLowerCase().includes('tabela')
+                                   ));
+
+            if (shouldShowTable && data.data && data.data.length > 0) {
+                console.log('Creating table with', data.data.length, 'records');
+                
+                const tableContainer = document.createElement('div');
+                tableContainer.innerHTML = `<h4>📋 Data Results (${data.data.length} records)</h4>`;
+                
+                // Create scrollable table container
+                const scrollContainer = document.createElement('div');
+                scrollContainer.className = 'table-container';
+                
+                const table = document.createElement('table');
+                table.className = 'data-table';
+                
+                // Create header
+                const thead = document.createElement('thead');
+                const headerRow = document.createElement('tr');
+                const keys = Object.keys(data.data[0]);
+                keys.forEach(key => { // Show all columns, not limited to 6
+                    const th = document.createElement('th');
+                    th.textContent = key.replace(/_/g, ' ');
+                    headerRow.appendChild(th);
+                });
+                thead.appendChild(headerRow);
+                table.appendChild(thead);
+                
+                // Create body
+                const tbody = document.createElement('tbody');
+                data.data.forEach(row => { // Show all records
+                    const tr = document.createElement('tr');
+                    keys.forEach((key, columnIndex) => {
+                        const td = document.createElement('td');
+                        let value = row[key];
+                        
+                        // Round numbers to 2 decimal places
+                        value = roundNumber(value);
+                        
+                        // DYNAMIC COLUMN DETECTION - v1.6
+                        // Check if this column contains long descriptive text
+                        const isDescriptiveColumn = typeof value === 'string' && 
+                            (key.toLowerCase().includes('description') || 
+                             key.toLowerCase().includes('comment') || 
+                             key.toLowerCase().includes('note') || 
+                             key.toLowerCase().includes('detail') ||
+                             key.toLowerCase().includes('reason') ||
+                             key.toLowerCase().includes('summary') ||
+                             value.length > 100);
+                        
+                        if (isDescriptiveColumn) {
+                            td.classList.add('description-column');
+                            console.log(`Applied description-column class to column: ${key}, value length: ${value.length}`);
+                        }
+                        
+                        // Truncate long strings but keep numbers intact
+                        if (typeof value === 'string' && value.length > 100) {
+                            value = value.substring(0, 100) + '...';
+                        }
+                        
+                        td.textContent = value !== null && value !== undefined ? value : '';
+                        tr.appendChild(td);
+                    });
+                    tbody.appendChild(tr);
+                });
+                
+                // Enhanced identification of description columns
+                const headerCells = table.querySelectorAll('th');
+                const dataCells = table.querySelectorAll('td');
+                
+                keys.forEach((key, columnIndex) => {
+                    let isDescriptiveColumn = false;
+                    
+                    // 1. Check column name for description keywords
+                    const nameKeywords = ['description', 'comment', 'note', 'detail', 'reason', 'summary', 'remark', 'explanation'];
+                    if (nameKeywords.some(keyword => key.toLowerCase().includes(keyword))) {
+                        isDescriptiveColumn = true;
+                    }
+                    
+                    // 2. Analyze content in first few rows
+                    if (!isDescriptiveColumn && data.data.length > 0) {
+                        const sampleSize = Math.min(5, data.data.length);
+                        let totalLength = 0;
+                        let wordCount = 0;
+                        let hasPunctuation = false;
+                        
+                        for (let i = 0; i < sampleSize; i++) {
+                            const value = data.data[i][key];
+                            if (value && typeof value === 'string') {
+                                totalLength += value.length;
+                                wordCount += value.split(' ').length;
+                                if (value.includes('.') || value.includes(',') || value.includes(';')) {
+                                    hasPunctuation = true;
+                                }
+                            }
+                        }
+                        
+                        const avgLength = totalLength / sampleSize;
+                        const avgWords = wordCount / sampleSize;
+                        
+                        // Heuristics: long text with multiple words or punctuation
+                        if (avgLength > 50 && (avgWords > 5 || hasPunctuation)) {
+                            isDescriptiveColumn = true;
+                        }
+                    }
+                    
+                    if (isDescriptiveColumn && headerCells[columnIndex]) {
+                        headerCells[columnIndex].classList.add('description-column');
+                        console.log(`Applied description-column class to header: ${key}`);
+                    }
+                });
+                
+                table.appendChild(tbody);
+                
+                scrollContainer.appendChild(table);
+                tableContainer.appendChild(scrollContainer);
+                rightContent.appendChild(tableContainer);
+                
+                // Apply description column classes and force table width
+                setTimeout(() => {
+                    applyDescriptionColumnClasses(table, keys);
+                    forceTableWidth(table, keys.length);
+                }, 100);
+            }
+
+            // If no chart and no table shown, show message
+            if (!data.chart_config && (!shouldShowTable || !data.data || data.data.length === 0)) {
+                rightContent.innerHTML = '<p style="color: #6b7280; text-align: center; margin-top: 40px;">No data or charts to display for this query.</p>';
+            }
+        }
+
+        function forceTableWidth(table, columnCount) {
+            // Force table to be wide enough to require horizontal scrolling
+            console.log(`=== FORCING TABLE WIDTH ===`);
+            console.log(`Columns: ${columnCount}`);
+            
+            // Calculate minimum width to ensure scrolling is needed
+            const minWidthPerColumn = 120; // Minimum 120px per column
+            const forceMinWidth = Math.max(columnCount * minWidthPerColumn, 1500); // At least 1500px
+            
+            console.log(`Calculated minimum width: ${forceMinWidth}px`);
+            
+            // Force the table width
+            table.style.minWidth = `${forceMinWidth}px`;
+            table.style.width = `${forceMinWidth}px`;
+            
+            console.log(`Applied forced width: ${forceMinWidth}px`);
+            
+            // Check if scrolling is working
+            setTimeout(() => {
+                const rightPanel = document.getElementById('aiChatRightContent');
+                if (rightPanel) {
+                    const panelWidth = rightPanel.clientWidth;
+                    const scrollWidth = rightPanel.scrollWidth;
+                    
+                    console.log(`Panel width: ${panelWidth}px, Scroll width: ${scrollWidth}px`);
+                    console.log(`Scrolling available: ${scrollWidth > panelWidth ? 'YES' : 'NO'}`);
+                    
+                    if (scrollWidth <= panelWidth) {
+                        console.log('⚠️  WARNING: No scrolling available - forcing wider table');
+                        // Force even wider
+                        const forceWiderWidth = panelWidth + 800;
+                        table.style.minWidth = `${forceWiderWidth}px`;
+                        table.style.width = `${forceWiderWidth}px`;
+                        console.log(`Forced wider width: ${forceWiderWidth}px`);
+                    }
+                }
+            }, 200);
+            
+            console.log(`=== TABLE WIDTH FORCED ===`);
+        }
+
+        function applyDescriptionColumnClasses(table, columnKeys) {
+            // Apply description column classes for proper styling
+            const headers = table.querySelectorAll('th');
+            const dataCells = table.querySelectorAll('td');
+            
+            console.log(`=== APPLYING DESCRIPTION COLUMN CLASSES ===`);
+            console.log(`Total columns: ${columnKeys.length}`);
+            
+            columnKeys.forEach((key, columnIndex) => {
+                let isDescriptiveColumn = false;
+                
+                // 1. Check column name for description keywords
+                const nameKeywords = ['description', 'comment', 'note', 'detail', 'reason', 'summary', 'remark', 'explanation'];
+                if (nameKeywords.some(keyword => key.toLowerCase().includes(keyword))) {
+                    isDescriptiveColumn = true;
+                    console.log(`Column "${key}" marked as description (name match)`);
+                }
+                
+                // 2. Apply class to header and cells in this column
+                if (isDescriptiveColumn && headers[columnIndex]) {
+                    headers[columnIndex].classList.add('description-column');
+                    
+                    // Apply to all cells in this column
+                    const columnCells = table.querySelectorAll(`td:nth-child(${columnIndex + 1})`);
+                    columnCells.forEach(cell => {
+                        cell.classList.add('description-column');
+                    });
+                    
+                    console.log(`Applied description-column class to column ${columnIndex + 1}: "${key}"`);
+                }
+            });
+            
+            console.log(`=== DESCRIPTION COLUMN CLASSES APPLIED ===`);
+        }
+
+        function createChart(config, chartId = 'aiChart') {
+            console.log('createChart called with config:', config, 'chartId:', chartId);
+            
+            const ctx = document.getElementById(chartId);
+            if (!ctx) {
+                console.error('Chart canvas not found with ID:', chartId);
+                return;
+            }
+
+            // Destroy existing chart
+            if (currentChart) {
+                currentChart.destroy();
+            }
+
+            const chartData = config.chart_data || [];
+            console.log('Chart data:', chartData);
+            
+            if (!chartData || chartData.length === 0) {
+                console.warn('No chart data available');
+                return;
+            }
+
+            let chartConfig = {
+                type: config.chart_type || 'bar',
+                data: {
+                    labels: chartData.map(item => item.label || item.x || item.name || ''),
+                    datasets: [{
+                        label: config.title || 'Data',
+                        data: chartData.map(item => item.value || item.y || item.count || 0),
+                        backgroundColor: config.chart_type === 'pie' ? 
+                            ['#3b82f6', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6', '#06b6d4', '#84cc16', '#f97316'] :
+                            '#3b82f6',
+                        borderColor: '#2563eb',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: config.chart_type === 'pie'
+                        }
+                    },
+                    scales: config.chart_type !== 'pie' ? {
+                        y: {
+                            beginAtZero: true
+                        }
+                    } : {}
+                }
+            };
+
+            console.log('Creating chart with config:', chartConfig);
+            currentChart = new Chart(ctx, chartConfig);
+        }
+
+        // Chat popup event listener
+        document.getElementById('aiChatPopup').addEventListener('click', function(e) {
+            // No action needed - chat is anchored to the right side
+        });
+    </script>
+</body>
+</html>

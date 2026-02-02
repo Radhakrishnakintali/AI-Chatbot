@@ -1,0 +1,39 @@
+# Test Environment Overrides
+# Testing-specific configuration settings
+
+# Test environment alert settings
+business_rules:
+  alert_conditions:
+    critical_deviation_alert:
+      notification_level: "test"
+      recipients: ["test@lumina.dev"]
+      escalation_time: "12 hours"
+    
+    overdue_investigation_alert:
+      notification_level: "test"
+      escalation_time: "48 hours"
+
+# Test-specific KPI targets
+  kpis:
+    deviation_rate:
+      target: "< 7%"
+      alert_threshold: 10.0
+    
+    critical_deviation_rate:
+      target: "< 3%"
+      alert_threshold: 5.0
+
+# Test database settings
+schema_structure:
+  main_table:
+    row_count: 5000  # Medium dataset for testing
+
+# Test reporting (reduced frequency)
+  reporting_requirements:
+    daily_reports:
+      - "Open critical deviations"
+    weekly_reports:
+      - "Deviation summary by risk classification"
+      - "Site performance metrics"
+    monthly_reports:
+      - "KPI dashboard"

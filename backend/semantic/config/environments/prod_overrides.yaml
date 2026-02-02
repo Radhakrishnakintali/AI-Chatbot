@@ -1,0 +1,76 @@
+# Production Environment Overrides
+# Production-specific configuration settings
+
+# Production alert settings (most stringent)
+business_rules:
+  alert_conditions:
+    critical_deviation_alert:
+      notification_level: "immediate"
+      recipients: ["quality.manager@lumina.com", "site.manager@lumina.com", "regulatory@lumina.com"]
+      escalation_time: "1 hour"  # Strict for production
+    
+    overdue_investigation_alert:
+      notification_level: "immediate"
+      recipients: ["investigation.owner@lumina.com", "quality.assurance@lumina.com"]
+      escalation_time: "12 hours"  # Strict for production
+    
+    capa_effectiveness_alert:
+      notification_level: "daily"
+      recipients: ["capa.owner@lumina.com", "quality.manager@lumina.com"]
+      escalation_time: "24 hours"
+
+# Production KPI targets (most stringent)
+  kpis:
+    deviation_rate:
+      target: "< 3%"  # Best in class target
+      alert_threshold: 4.0
+    
+    critical_deviation_rate:
+      target: "< 1%"  # Best in class target
+      alert_threshold: 1.5
+    
+    capa_effectiveness:
+      target: "> 90%"  # Best in class target
+      alert_threshold: 0.85
+    
+    time_to_closure:
+      target: "< 30 days"  # Best in class target
+      alert_threshold: 35
+
+# Production database settings
+schema_structure:
+  main_table:
+    row_count: 9921  # Full production dataset
+
+# Production reporting (full frequency)
+  reporting_requirements:
+    daily_reports:
+      - "Open critical deviations"
+      - "Overdue investigations"
+      - "New deviations by site"
+    
+    weekly_reports:
+      - "Deviation summary by risk classification"
+      - "CAPA status update"
+      - "Site performance metrics"
+    
+    monthly_reports:
+      - "KPI dashboard"
+      - "Trend analysis"
+      - "Root cause analysis summary"
+    
+    quarterly_reports:
+      - "CAPA effectiveness review"
+      - "Repeat deviation analysis"
+      - "Regulatory compliance summary"
+
+# Production escalation rules (most aggressive)
+  escalation_rules:
+    level_1:
+      timeline: "Same day"
+    level_2:
+      timeline: "Within 4 hours"
+    level_3:
+      timeline: "Within 2 hours"
+    level_4:
+      timeline: "Immediate"

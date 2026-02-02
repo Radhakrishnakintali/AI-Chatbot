@@ -1,0 +1,752 @@
+h1. LUMINA - Complete Technical Documentation
+
+{panel:title=System Overview|borderStyle=solid|borderColor=#ccc|titleBGColor=#f7f7f7|bgColor=#ffffff}
+*Pharmaceutical Deviation Management System with AI-powered Chatbot*
+
+LUMINA is an intelligent AI-powered chatbot for pharmaceutical deviation management that can be integrated into any existing dashboard or application.
+{panel}
+
+{toc:printable=true|style=square|maxLevel=3|indent=20px|minLevel=1|class=bigpink|exclude=[1//2]|type=list|outline=clear|include=.*}
+
+----
+
+h2. 🎯 System Overview
+
+h3. System Purpose
+LUMINA is an intelligent AI-powered chatbot for pharmaceutical deviation management that can be integrated into any existing dashboard or application. The system leverages artificial intelligence (OpenAI GPT-4) to analyze quality data through natural language processing, providing instant insights and visualizations.
+
+h3. Key Features
+* *Embeddable AI Chatbot*: Can be integrated into any dashboard or web application
+* *Natural Language Processing*: Understands queries in Polish and English
+* *Intelligent Classification*: 4 query types (meta-information, data, visualizations, insights)
+* *Dynamic Visualizations*: Automatic chart generation (line, bar, pie charts)
+* *Pharmaceutical Expertise*: Specialized in GMP/FDA compliance and quality data
+* *RESTful API*: Clean API for easy integration with existing systems
+* *Real-time Analysis*: Instant data processing and response generation
+
+h3. Integration Capabilities
+* *Flexible Deployment*: Can be embedded in existing dashboards, portals, or applications
+* *API-First Design*: RESTful endpoints for seamless integration
+* *Responsive Interface*: Adapts to different screen sizes and container dimensions
+* *Customizable Styling*: Can be styled to match existing application themes
+* *Independent Operation*: Self-contained system requiring only API calls
+
+h3. Core Technologies
+* *Backend*: Python 3.8+, FastAPI, Pydantic
+* *AI Engine*: OpenAI GPT-4 / OLLAMA (fallback)
+* *Database*: Snowflake (3-tier architecture)
+* *Frontend*: HTML5, CSS3, JavaScript, Chart.js (embeddable)
+* *Semantic Model*: YAML-based configuration
+
+----
+
+h2. 🖥️ Functional Requirements - Frontend
+
+{expand:title=F-FE-001: Embeddable Chatbot Interface}
+*Description*: AI Assistant component that can be integrated into any dashboard or application
+
+*Requirements*:
+* Self-contained chatbot component
+* Embeddable via iframe or direct JavaScript integration
+* Configurable dimensions and styling
+* No dependency on specific dashboard framework
+* Responsive design for different container sizes
+{expand}
+
+{expand:title=F-FE-002: Two-Panel Chat Interface}
+*Description*: Intelligent dual-panel layout for conversation and data display
+
+*Requirements*:
+* *Left Panel*: Conversation interface (40% width)
+* *Right Panel*: Data/charts display (60% width)
+* Dynamic panel management (auto-hide right panel when not needed)
+* Resizable panels for different screen sizes
+* Horizontal scrolling for wide data tables
+{expand}
+
+{expand:title=F-FE-003: Data Visualization}
+*Description*: Dynamic display of query results and visualizations
+
+*Requirements*:
+* *Tables*: Auto-formatted with natural column names
+* *Charts*: Chart.js integration (line, bar, pie charts)
+* *Smart Formatting*: Description columns limited to 250px width
+* *Natural Headers*: Business-friendly column names
+* *Responsive Layout*: Adapts to container dimensions
+{expand}
+
+{expand:title=F-FE-004: Integration Features}
+*Description*: Features supporting integration with existing systems
+
+*Requirements*:
+* *API-driven*: All functionality accessible via REST API
+* *Customizable Styling*: CSS variables for theme customization
+* *Event Callbacks*: JavaScript events for parent application integration
+* *Loading States*: Professional loading indicators
+* *Error Handling*: Graceful error display and recovery
+{expand}
+
+{expand:title=F-FE-005: Standalone Demo Interface}
+*Description*: Optional standalone interface for testing and demonstration
+
+*Requirements*:
+* Simple HTML page for chatbot demonstration
+* Basic branding and styling
+* Full chatbot functionality showcase
+* Used for development and client demonstrations only
+{expand}
+
+----
+
+h2. 💬 Functional Requirements - Chatbot
+
+{expand:title=F-CB-001: Query Classification}
+*Description*: Intelligent classification of user queries into 4 types
+
+*Query Types*:
+# *Meta-information* ({{meta_information}}): About available data
+# *Transactional data* ({{transactional}}): Lists, data tables
+# *Visualizations* ({{visualization}}): Charts, trends
+# *Insights* ({{insights}}): Analysis, recommendations
+{expand}
+
+{expand:title=F-CB-002: Natural Language Processing}
+*Description*: Analysis and interpretation of natural language queries
+
+*Requirements*:
+* User intent recognition
+* Business term mapping to database structure
+* Support for Polish and English queries
+* Date and time period recognition
+{expand}
+
+{expand:title=F-CB-003: Response Generation}
+*Description*: Creating natural responses for users
+
+*Requirements*:
+* Professional pharmaceutical language
+* Hiding technical details
+* Contextual suggestions for next queries
+* Information about applied filters
+{expand}
+
+{expand:title=F-CB-004: Error Handling}
+*Description*: Elegant handling of errors and unclear queries
+
+*Requirements*:
+* {{unclear}} classification for ambiguous queries
+* Helpful suggestions for users
+* Graceful degradation on system errors
+* Information about system limitations
+{expand}
+
+{expand:title=F-CB-005: Default Suggestions}
+*Description*: List of example queries for users
+
+*Requirements*:
+* 7 example queries of different types
+* Updates based on available data
+* Clickable links in interface
+* Variety of query types
+{expand}
+
+----
+
+h2. 🤖 Functional Requirements - Agents
+
+{expand:title=F-AG-001: Orchestrator Agent}
+*Description*: Main coordinator of processing flow
+
+*Requirements*:
+* Coordination between SQL Agent and Visualization Agent
+* Data flow management
+* Final response formatting
+* Error handling and fallback scenarios
+{expand}
+
+{expand:title=F-AG-002: SQL Agent}
+*Description*: SQL query generation and optimization
+
+*Requirements*:
+* Natural language to SQL conversion
+* Query type classification
+* Automatic time filters
+* Query performance optimization
+* CAPA status handling (open/closed)
+{expand}
+
+{expand:title=F-AG-003: Dynamic Visualization Agent}
+*Description*: Automatic chart configuration generation
+
+*Requirements*:
+* Data structure analysis
+* Automatic chart type selection
+* Axis and label configuration
+* Support for all data types without hardcoded lists
+{expand}
+
+{expand:title=F-AG-004: Semantic Model Integration}
+*Description*: Integration with semantic model
+
+*Requirements*:
+* Technical to business name mapping
+* Available column validation
+* Filter and attribute configuration
+* Hot-reload configuration
+{expand}
+----
+
+h2. 🔌 API Endpoints and Data Contracts
+
+{info:title=API Overview}
+LUMINA API is built on FastAPI and provides RESTful endpoints for communication between frontend and backend. The system exposes a clean, well-documented REST API with comprehensive data contracts.
+
+*Base URL*: {{http://localhost:8001}}
+*Content-Type*: {{application/json}}
+*Documentation*: Available via Swagger UI and ReDoc
+{info}
+
+{note:title=Complete API Reference}
+For detailed endpoint specifications, request/response schemas, examples, and integration guides, see the dedicated API documentation section.
+{note}
+
+h3. Endpoint Summary
+
+h4. 1. Dashboard Endpoints
+* *{{GET /}}* - Main dashboard page (application entry point)
+* *{{GET /dashboard}}* - Alternative dashboard URL
+* *{{GET /dashboard.html}}* - Direct HTML file access
+
+h4. 2. Chat API (Core Functionality)
+* *{{POST /chat}}* - Main AI Assistant endpoint
+** Handles all query types: meta-information, transactional, visualization, insights
+** Returns formatted responses with data and chart configurations
+** Supports natural language processing in Polish and English
+
+h4. 3. System Information
+* *{{GET /api}}* - Basic API information and status
+* *{{GET /health}}* - Comprehensive system health check
+* *{{GET /config}}* - System configuration (non-sensitive data)
+* *{{GET /chat/context-summary}}* - Conversation context status
+
+h4. 4. Interactive Documentation
+* *{{GET /docs}}* - Swagger UI (interactive API documentation)
+* *{{GET /redoc}}* - ReDoc (alternative API documentation)
+
+h3. Key Data Models
+
+h4. ChatMessage (Request)
+{code:language=json}
+{
+  "message": "string",           // User query in natural language
+  "conversation_id": "string"    // Optional conversation ID
+}
+{code}
+
+h4. ChatResponse (Response)
+{code:language=json}
+{
+  "response": "string",          // Natural language response
+  "data": [...],                 // Tabular data (if applicable)
+  "chart_config": {...},         // Chart configuration (if applicable)
+  "suggestions": [...],          // Next query suggestions
+  "query_type": "string",        // Classification result
+  "show_in_right_panel": boolean // UI panel control
+}
+{code}
+
+h3. Query Types and Responses
+
+|| Query Type || Purpose || Response Content || Panel Display ||
+| {{meta_information}} | System/data information | Text response + suggestions | Left only |
+| {{transactional}} | Data tables/lists | Text + data table | Both panels |
+| {{visualization}} | Charts/trends | Text + chart config | Both panels |
+| {{insights}} | Analysis/recommendations | Text + data + analysis | Both panels |
+| {{unclear}} | Error/ambiguous queries | Help text + suggestions | Left only |
+
+h3. Chart Types Supported
+
+* *Line Charts*: Time series, trends, continuous data
+* *Bar Charts*: Category comparisons, discrete data
+* *Pie Charts*: Percentage distributions, parts of whole
+
+h3. Performance & Security
+
+h4. Performance Targets
+* *Response Time*: < 5 seconds average
+* *Database Queries*: < 2 seconds
+* *AI Processing*: < 3 seconds
+* *Chart Generation*: < 500ms
+
+h4. Security Features
+* SQL injection protection via parametrized queries
+* Input validation and sanitization
+* Rate limiting (60 requests/minute in development)
+* CORS configuration for cross-origin requests
+* Audit trail for compliance
+
+h3. Error Handling
+
+The API provides comprehensive error handling with:
+* Standard HTTP status codes (200, 422, 500, 503)
+* Graceful degradation for system errors
+* User-friendly error messages
+* Helpful suggestions for unclear queries
+
+----
+
+h2. 🔒 Non-Functional Requirements
+
+{expand:title=NF-001: Security}
+*Description*: Data and system protection
+
+*Requirements*:
+* Hide technical column names from users
+* Parametrized SQL queries (SQL injection protection)
+* Validate all user inputs
+* Connection encryption (HTTPS/TLS)
+* Audit trail for regulatory compliance
+{expand}
+
+{expand:title=NF-002: Data Privacy}
+*Description*: Sensitive information protection
+
+*Requirements*:
+* No sensitive data logging
+* Personal data masking in logs
+* Database access control
+* GMP and FDA 21 CFR compliance
+{expand}
+
+{expand:title=NF-003: Performance}
+*Description*: System performance optimization
+
+*Requirements*:
+* Response time < 5 seconds for standard queries
+* SQL query optimization
+* Asynchronous processing
+* Semantic configuration caching
+{expand}
+
+{expand:title=NF-004: Scalability}
+*Description*: System scaling capability
+
+*Requirements*:
+* Stateless architecture
+* Snowflake database for enterprise-scale
+* Load balancing capability
+* Horizontal scaling capability
+{expand}
+
+{expand:title=NF-005: Reliability}
+*Description*: System stability and availability
+
+*Requirements*:
+* Graceful error handling
+* OpenAI to OLLAMA fallback
+* Health check endpoints
+* Comprehensive logging
+{expand}
+
+{expand:title=NF-006: Usability}
+*Description*: System ease of use
+
+*Requirements*:
+* Intuitive user interface
+* Natural responses in business language
+* Helpful suggestions and examples
+* Responsive design
+{expand}
+
+----
+
+h2. ⚙️ System Requirements
+
+{expand:title=S-001: System Layers}
+*Description*: System layered architecture
+
+*Layers*:
+# *Presentation Layer*: Frontend (HTML/CSS/JS)
+# *API Layer*: FastAPI endpoints
+# *Business Logic Layer*: AI Agents
+# *Data Access Layer*: Database connections
+# *Data Layer*: Snowflake database
+{expand}
+
+{expand:title=S-002: LLM Models}
+*Description*: Language model requirements
+
+*Primary*: OpenAI GPT-4o-mini
+* High-quality natural language processing
+* Fast response times
+* Stable API
+
+*Fallback*: OLLAMA (llama3.2:latest)
+* Local deployment capability
+* Offline functionality
+* Privacy compliance
+{expand}
+
+{expand:title=S-003: Database}
+*Description*: Database requirements
+
+*Snowflake Database*:
+* Enterprise-grade scalability
+* 3-tier architecture support
+* SQL compliance
+* High availability
+
+*Structure*:
+* 9,921 deviation records
+* 6,941 CAPA records
+* 154 columns in full schema
+* Multi-year historical data
+{expand}
+
+{expand:title=S-004: Semantic Model}
+*Description*: Semantic model requirements
+
+*YAML-based Configuration*:
+* {{complete_schema_structure.yaml}}: Database structure
+* {{pharmaceutical_domain.yaml}}: Domain knowledge
+* {{business_rules.yaml}}: Business rules
+* {{semantic_mappings.yaml}}: Integration mappings
+
+*Features*:
+* Hot-reload capability
+* Cross-validation between files
+* Environment-specific overrides
+{expand}
+
+{expand:title=S-005: Runtime Environment}
+*Description*: Runtime environment requirements
+
+* *Python*: 3.8+
+* *Dependencies*: requirements.txt
+* *Virtual Environment*: Dependency isolation
+* *Environment Variables*: .env configuration
+* *Startup Scripts*: start.bat/start.sh
+{expand}
+----
+
+h2. 🏗️ System Architecture
+
+h3. High-Level Architecture
+
+{code:language=text}
+┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
+│   Frontend      │    │   API Layer     │    │  Business Logic │
+│                 │    │                 │    │                 │
+│ • Dashboard     │◄──►│ • FastAPI       │◄──►│ • Orchestrator  │
+│ • Chat Popup    │    │ • CORS          │    │ • SQL Agent     │
+│ • Chart.js      │    │ • Pydantic      │    │ • Viz Agent     │
+└─────────────────┘    └─────────────────┘    └─────────────────┘
+                                                        │
+                       ┌─────────────────┐             │
+                       │   AI Services   │◄────────────┘
+                       │                 │
+                       │ • OpenAI GPT-4  │
+                       │ • OLLAMA        │
+                       └─────────────────┘
+                                │
+┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
+│ Semantic Model  │    │  Data Access    │    │   Data Layer    │
+│                 │    │                 │    │                 │
+│ • YAML Config   │◄──►│ • Layered DB    │◄──►│ • Snowflake     │
+│ • Mappings      │    │ • Query Opt     │    │ • 3-tier Arch   │
+│ • Validation    │    │ • Async Exec    │    │ • 9,921 records │
+└─────────────────┘    └─────────────────┘    └─────────────────┘
+{code}
+
+h3. Query Processing Flow
+
+{code:language=text}
+User Query
+    │
+    ▼
+┌─────────────────┐
+│ Orchestrator    │
+│ Agent           │
+└─────────┬───────┘
+          │
+          ▼
+┌─────────────────┐    ┌─────────────────┐
+│ SQL Agent       │    │ Semantic Model  │
+│ • Classify      │◄──►│ • Map Terms     │
+│ • Generate SQL  │    │ • Validate      │
+│ • Add Filters   │    │ • Configure     │
+└─────────┬───────┘    └─────────────────┘
+          │
+          ▼
+┌─────────────────┐
+│ Database        │
+│ • Execute SQL   │
+│ • Return Data   │
+└─────────┬───────┘
+          │
+          ▼
+┌─────────────────┐
+│ Visualization   │
+│ Agent           │
+│ • Analyze Data  │
+│ • Create Config │
+└─────────┬───────┘
+          │
+          ▼
+┌─────────────────┐
+│ Response        │
+│ Formatter       │
+│ • Format Data   │
+│ • Generate Text │
+└─────────┬───────┘
+          │
+          ▼
+    User Response
+{code}
+
+----
+
+h2. 📦 Module Structure
+
+h3. Backend Modules
+
+h4. 1. Agents ({{backend/agents/}})
+* *{{orchestrator_agent.py}}*: Main coordinator
+** Processing flow management
+** Agent coordination
+** Final response formatting
+
+* *{{sql_agent.py}}*: SQL Agent
+** Query classification (4 types)
+** SQL query generation
+** Business term mapping
+** Time and status filters
+
+* *{{dynamic_visualization_agent.py}}*: Visualization Agent
+** Data structure analysis
+** Automatic chart type selection
+** Chart configuration
+
+h4. 2. AI Services ({{backend/ai/}})
+* *{{llm_service.py}}*: LLM Services
+** OpenAI GPT-4 integration
+** OLLAMA fallback
+** Token management
+** Error handling
+
+h4. 3. API Layer ({{backend/api/}})
+* *{{main.py}}*: FastAPI application
+** REST endpoints
+** Request/Response models
+** CORS configuration
+** Error handling
+
+h4. 4. Configuration ({{backend/config/}})
+* *{{settings.py}}*: System configuration
+** Environment variables
+** Database settings
+** AI service configuration
+** Reference date management
+
+h4. 5. Database ({{backend/database/}})
+* *{{layered_connection.py}}*: Database connection
+** Snowflake connection
+** Query execution
+** Connection pooling
+** Error handling
+
+h4. 6. Semantic Model ({{backend/semantic/}})
+* *{{unified_semantic_model.py}}*: Semantic model
+** YAML configuration loading
+** Cross-validation
+** Hot-reload capability
+** Environment overrides
+
+h4. 7. Utilities ({{backend/utils/}})
+* *{{response_formatter.py}}*: Response formatting
+** Data formatting
+** Column mapping
+** Natural language responses
+** Default suggestions
+
+* *{{data_analyzer.py}}*: Data analysis
+** Statistical analysis
+** Data insights
+** Pattern recognition
+
+* *{{insights_generator.py}}*: Insight generation
+** Business insights
+** Recommendations
+** Trend analysis
+
+* *{{query_optimizer.py}}*: Query optimization
+** SQL optimization
+** Async execution
+** Performance monitoring
+
+h3. Frontend Modules
+
+h4. 1. Dashboard ({{frontend/}})
+* *{{dashboard.html}}*: Main interface
+** Static landing page
+** AI Assistant popup
+** Chart.js integration
+** Responsive design
+
+----
+
+h2. 🧠 Semantic Model
+
+h3. Model Architecture
+
+LUMINA semantic model consists of 4 main configuration files:
+
+h4. 1. {{complete_schema_structure.yaml}}
+*Purpose*: Database structure definition
+
+{code:language=yaml}
+database_info:
+  name: "DEVIATIONS_DEV"
+  total_tables: 9
+  total_columns: 154
+
+tables:
+  DEVIATION_AGGREGATION_DATA:
+    type: "BASE TABLE"
+    description: "Main deviation data"
+    columns: 35
+    primary_table: true
+
+column_definitions:
+  PR_ID:
+    business_name: "Deviation ID"
+    data_type: "VARCHAR"
+    description: "Unique deviation identifier"
+{code}
+
+h4. 2. {{pharmaceutical_domain.yaml}}
+*Purpose*: Pharmaceutical domain knowledge
+
+{code:language=yaml}
+terminology:
+  gmp_terms:
+    - "Good Manufacturing Practice"
+    - "Quality Control"
+    - "Validation"
+  
+risk_classifications:
+  - "Critical"
+  - "Major" 
+  - "Minor"
+
+compliance_frameworks:
+  - "FDA 21 CFR"
+  - "ICH Q9"
+  - "EU GMP"
+{code}
+
+h4. 3. {{business_rules.yaml}}
+*Purpose*: Business rules and KPIs
+
+{code:language=yaml}
+kpis:
+  capa_effectiveness:
+    threshold_high: 0.8
+    threshold_low: 0.3
+    
+time_filters:
+  default_table_months: 3
+  default_trends_months: 24
+  
+status_mappings:
+  open_capa: "CAPA_CLOSED_DT IS NULL"
+  closed_capa: "CAPA_CLOSED_DT IS NOT NULL"
+{code}
+
+h4. 4. {{semantic_mappings.yaml}}
+*Purpose*: Layer-to-layer mappings
+
+{code:language=yaml}
+column_mappings:
+  technical_to_business:
+    PR_ID: "Deviation ID"
+    CAPA_EFFECTIVENESS_SCORE: "Effectiveness Score"
+    
+query_patterns:
+  high_risk: "FINAL_RISK_CLASSIFICATION = 'Critical'"
+  recent: "last 3 months"
+{code}
+
+h3. Model Features
+
+h4. Hot-Reload Configuration
+* Automatic reloading of YAML file changes
+* No system restart required
+* Real-time configuration validation
+
+h4. Cross-Validation
+* Consistency checking between files
+* Column reference validation
+* Missing mapping warnings
+
+h4. Environment Overrides
+* Different configurations for dev/test/prod
+* Base setting override capability
+* Flexible deployment configuration
+
+----
+
+h2. 🗄️ Database
+
+h3. Snowflake Database Architecture
+
+h4. 3-tier Structure
+{code:language=text}
+┌─────────────────────────────────────────┐
+│           PUBLISH LAYER                 │
+│  ┌─────────────────────────────────────┐│
+│  │     Business Views                  ││
+│  │  • VW_DEVIATION_AGGREGATION_DATA    ││
+│  │  • VW_CAPA_EFFECTIVENESS_SUMMARY    ││
+│  │  • VW_DEVIATION_TRENDS_MONTHLY      ││
+│  └─────────────────────────────────────┘│
+└─────────────────────────────────────────┘
+{code}
+
+h4. Main Tables
+
+h5. DEVIATION_AGGREGATION_DATA (9,921 records)
+*Description*: Main deviation table with full production context
+* *Columns*: 35 fields
+* *Key Fields*:
+** {{PR_ID}}: Unique deviation identifier
+** {{SITE_NAME}}: Production facility name
+** {{PRODUCT_NAME}}: Product name
+** {{FINAL_RISK_CLASSIFICATION}}: Risk classification
+** {{DEVIATION_STATUS}}: Deviation status
+** {{ROOT_CAUSE_CATEGORY}}: Root cause category
+
+h5. CAPA_AGGREGATION_DATA (6,941 records)
+*Description*: CAPA data with effectiveness assessment
+* *Columns*: 28 fields
+* *Key Fields*:
+** {{CAPA_ID}}: Unique CAPA identifier
+** {{PR_ID}}: Deviation link
+** {{CAPA_EFFECTIVENESS_SCORE}}: Effectiveness score (0-1)
+** {{CAPA_CLOSED_DT}}: Closure date (NULL = open)
+** {{CAPA_TYPE}}: Action type (Corrective/Preventive)
+
+h4. Connection Configuration
+{code:language=python}
+SNOWFLAKE_ACCOUNT = "ghbixel-jyb61542"
+SNOWFLAKE_DATABASE = "DEVIATIONS_DEV"
+SNOWFLAKE_SCHEMA = "PUBLISH_LAYER"
+SNOWFLAKE_WAREHOUSE = "DEVIATIONS_DEV_WH"
+{code}
+
+----
+
+{panel:title=Copyright Information|borderStyle=solid|borderColor=#ccc|titleBGColor=#f7f7f7|bgColor=#ffffff}
+© 2024 LUMINA - Pharmaceutical Deviation Management System
+Documentation automatically generated - Version 3.0.0
+{panel}

@@ -1,0 +1,638 @@
+# Semantic Mappings Configuration
+# Integration between schema, domain, and business layers
+# Stakeholder: System Architects
+
+column_mappings:
+  PR_ID:
+    domain_context:
+      - pharmaceutical_domain.deviation_lifecycle.identification
+      - pharmaceutical_domain.regulatory_frameworks.FDA_21CFR
+    business_rules:
+      - business_rules.calculations.time_to_close
+      - business_rules.alert_conditions.critical_deviation_alert
+    description: "Primary deviation identifier for regulatory traceability"
+    visualization_hint: "text"
+    regulatory_context: "Required for FDA 21 CFR Part 11 compliance and audit trails"
+    
+  FINAL_RISK_SCORE:
+    domain_context:
+      - pharmaceutical_domain.risk_classifications
+      - pharmaceutical_domain.risk_assessment_criteria
+    business_rules:
+      - business_rules.thresholds.risk_score_ranges
+      - business_rules.kpis.critical_deviation_rate
+      - business_rules.calculations.risk_score_normalization
+    description: "Quantitative risk assessment based on ICH Q9 principles"
+    visualization_hint: "color_scale"
+    regulatory_context: "ICH Q9 Quality Risk Management compliance"
+    
+  FINAL_RISK_CLASSIFICATION:
+    domain_context:
+      - pharmaceutical_domain.risk_classifications.Critical
+      - pharmaceutical_domain.risk_classifications.Major
+      - pharmaceutical_domain.risk_classifications.Minor
+    business_rules:
+      - business_rules.thresholds.closure_time_targets
+      - business_rules.alert_conditions.critical_deviation_alert
+    description: "GMP-compliant risk categorization for regulatory reporting"
+    visualization_hint: "categorical_color"
+    regulatory_context: "Aligns with ICH Q9 risk management principles"
+    
+  CAPA_EFFECTIVENESS_SCORE:
+    domain_context:
+      - pharmaceutical_domain.deviation_lifecycle.capa
+      - pharmaceutical_domain.deviation_lifecycle.closure
+    business_rules:
+      - business_rules.kpis.capa_effectiveness
+      - business_rules.thresholds.capa_effectiveness_ranges
+      - business_rules.calculations.capa_effectiveness_percentage
+    description: "Measures success of Corrective and Preventive Actions"
+    visualization_hint: "percentage_bar"
+    regulatory_context: "CAPA effectiveness monitoring for continuous improvement"
+    
+  DEVIATION_DT_TO_CLOSE:
+    domain_context:
+      - pharmaceutical_domain.deviation_lifecycle.closure
+      - pharmaceutical_domain.risk_classifications
+    business_rules:
+      - business_rules.kpis.time_to_closure
+      - business_rules.thresholds.closure_time_targets
+      - business_rules.calculations.overdue_calculation
+    description: "Key performance indicator for deviation management efficiency"
+    visualization_hint: "duration_bar"
+    regulatory_context: "Extended timelines may indicate systemic quality issues"
+    
+  ROOT_CAUSE_CATEGORY:
+    domain_context:
+      - pharmaceutical_domain.manufacturing_processes
+      - pharmaceutical_domain.deviation_lifecycle.investigation
+    business_rules:
+      - business_rules.kpis.repeat_deviations
+      - business_rules.alert_conditions.repeat_deviation_alert
+    description: "Systematic categorization for trend analysis and prevention"
+    visualization_hint: "categorical_pie"
+    regulatory_context: "Required for CAPA trending and regulatory inspections"
+    
+  DEVIATION_OPENED_DT:
+    domain_context:
+      - pharmaceutical_domain.deviation_lifecycle.identification
+    business_rules:
+      - business_rules.calculations.deviation_age
+      - business_rules.calculations.monthly_trend
+      - business_rules.calculations.quarterly_trend
+    description: "Deviation identification timestamp for lifecycle tracking"
+    visualization_hint: "time_series"
+    regulatory_context: "Critical for timeline compliance and audit trails"
+    
+  SITE_NAME:
+    domain_context:
+      - pharmaceutical_domain.manufacturing_processes
+    business_rules:
+      - business_rules.performance_benchmarks
+      - business_rules.reporting_requirements.weekly_reports
+    description: "Manufacturing site identifier for location-based analysis"
+    visualization_hint: "categorical_bar"
+    regulatory_context: "Site-specific compliance and performance tracking"
+    
+  PRODUCT_NAME:
+    domain_context:
+      - pharmaceutical_domain.manufacturing_processes
+    business_rules:
+      - business_rules.thresholds.batch_deviation_thresholds
+    description: "Product identifier for product-specific deviation analysis"
+    visualization_hint: "categorical_bar"
+    regulatory_context: "Product-specific quality monitoring"
+    
+  DEVIATION_STATUS:
+    domain_context:
+      - pharmaceutical_domain.deviation_lifecycle
+    business_rules:
+      - business_rules.alert_conditions.overdue_investigation_alert
+      - business_rules.kpis.overdue_deviations
+    description: "Current status in deviation lifecycle"
+    visualization_hint: "status_indicator"
+    regulatory_context: "Lifecycle stage tracking for compliance"
+
+query_patterns:
+  trend_analysis:
+    monthly_deviations:
+      description: "Monthly deviation trends with risk classification breakdown"
+      template: |
+        SELECT DATE_TRUNC('month', DEVIATION_OPENED_DT) as month,
+               COUNT(*) as total_deviations,
+               COUNT(CASE WHEN FINAL_RISK_CLASSIFICATION = 'Critical' THEN 1 END) as critical_count,
+               COUNT(CASE WHEN FINAL_RISK_CLASSIFICATION = 'Major' THEN 1 END) as major_count,
+               COUNT(CASE WHEN FINAL_RISK_CLASSIFICATION = 'Minor' THEN 1 END) as minor_count
+        FROM {main_table}
+        WHERE DEVIATION_OPENED_DT >= DATEADD('month', -{months}, {reference_date})
+        GROUP BY month 
+        ORDER BY month ASC
+      parameters: [months, reference_date]
+      visualization_hint: "line_chart"
+      business_context: "Track deviation trends over time for performance monitoring"
+      
+    root_cause_trending:
+      description: "Root cause analysis trending for CAPA effectiveness"
+      template: |
+        SELECT ROOT_CAUSE_CATEGORY,
+               COUNT(*) as deviation_count,
+               ROUND(COUNT(*) * 100.0 / SUM(COUNT(*)) OVER(), 2) as percentage,
+               AVG(CAPA_EFFECTIVENESS_SCORE) as avg_capa_effectiveness
+        FROM {main_table}
+        WHERE DEVIATION_OPENED_DT >= DATEADD('month', -{months}, {reference_date})
+        GROUP BY ROOT_CAUSE_CATEGORY
+        ORDER BY deviation_count DESC
+      parameters: [months, reference_date]
+      visualization_hint: "pie_chart"
+      business_context: "Identify recurring root causes for targeted improvement"
+      
+    risk_score_distribution:
+      description: "Risk score distribution analysis"
+      template: |
+        SELECT 
+          CASE 
+            WHEN FINAL_RISK_SCORE <= 3.0 THEN 'Low (0-3)'
+            WHEN FINAL_RISK_SCORE <= 7.0 THEN 'Medium (3-7)'
+            ELSE 'High (7-10)'
+          END as risk_range,
+          COUNT(*) as deviation_count,
+          ROUND(AVG(DEVIATION_DT_TO_CLOSE), 1) as avg_closure_time
+        FROM {main_table}
+        WHERE DEVIATION_OPENED_DT >= DATEADD('month', -{months}, {reference_date})
+        GROUP BY risk_range
+        ORDER BY 
+          CASE risk_range
+            WHEN 'Low (0-3)' THEN 1
+            WHEN 'Medium (3-7)' THEN 2
+            WHEN 'High (7-10)' THEN 3
+          END
+      parameters: [months, reference_date]
+      visualization_hint: "bar_chart"
+      business_context: "Analyze risk distribution and closure time correlation"
+
+  capa_analysis:
+    capa_effectiveness_by_site:
+      description: "CAPA effectiveness analysis by manufacturing site"
+      template: |
+        SELECT SITE_NAME,
+               COUNT(*) as TOTAL_DEVIATIONS,
+               AVG(CAPA_EFFECTIVENESS_SCORE) as AVG_CAPA_EFFECTIVENESS,
+               COUNT(CASE WHEN CAPA_EFFECTIVENESS_SCORE >= 0.8 THEN 1 END) as EFFECTIVE_CAPA_COUNT,
+               COUNT(CASE WHEN CAPA_EFFECTIVENESS_SCORE < 0.8 THEN 1 END) as INEFFECTIVE_CAPA_COUNT,
+               ROUND(COUNT(CASE WHEN CAPA_EFFECTIVENESS_SCORE >= 0.8 THEN 1 END) * 100.0 / COUNT(*), 1) as EFFECTIVENESS_PERCENTAGE
+        FROM {main_table}
+        WHERE DEVIATION_OPENED_DT >= DATEADD('month', -{months}, {reference_date})
+          AND CAPA_EFFECTIVENESS_SCORE IS NOT NULL
+        GROUP BY SITE_NAME
+        ORDER BY AVG_CAPA_EFFECTIVENESS DESC
+      parameters: [months, reference_date]
+      visualization_hint: "bar_chart"
+      business_context: "Compare CAPA effectiveness across manufacturing sites for best practice identification"
+      data_focus: "capa_primary"
+      
+    capa_effectiveness_by_root_cause:
+      description: "CAPA effectiveness analysis by root cause category"
+      template: |
+        SELECT ROOT_CAUSE_CATEGORY,
+               COUNT(*) as CAPA_COUNT,
+               AVG(CAPA_EFFECTIVENESS_SCORE) as AVG_EFFECTIVENESS,
+               COUNT(CASE WHEN CAPA_EFFECTIVENESS_SCORE >= 0.8 THEN 1 END) as EFFECTIVE_COUNT,
+               COUNT(CASE WHEN CAPA_EFFECTIVENESS_SCORE < 0.8 THEN 1 END) as INEFFECTIVE_COUNT,
+               ROUND(COUNT(CASE WHEN CAPA_EFFECTIVENESS_SCORE >= 0.8 THEN 1 END) * 100.0 / COUNT(*), 1) as SUCCESS_RATE
+        FROM {main_table}
+        WHERE DEVIATION_OPENED_DT >= DATEADD('month', -{months}, {reference_date})
+          AND CAPA_EFFECTIVENESS_SCORE IS NOT NULL
+        GROUP BY ROOT_CAUSE_CATEGORY
+        ORDER BY AVG_EFFECTIVENESS DESC
+      parameters: [months, reference_date]
+      visualization_hint: "horizontal_bar"
+      business_context: "Identify which root cause categories have most/least effective CAPAs"
+      data_focus: "capa_primary"
+      
+    capa_effectiveness_trends:
+      description: "CAPA effectiveness trends over time"
+      template: |
+        SELECT DATE_TRUNC('month', DEVIATION_OPENED_DT) as MONTH,
+               COUNT(*) as TOTAL_CAPAS,
+               AVG(CAPA_EFFECTIVENESS_SCORE) as AVG_EFFECTIVENESS,
+               COUNT(CASE WHEN CAPA_EFFECTIVENESS_SCORE >= 0.8 THEN 1 END) as EFFECTIVE_COUNT,
+               ROUND(COUNT(CASE WHEN CAPA_EFFECTIVENESS_SCORE >= 0.8 THEN 1 END) * 100.0 / COUNT(*), 1) as EFFECTIVENESS_PERCENTAGE
+        FROM {main_table}
+        WHERE DEVIATION_OPENED_DT >= DATEADD('month', -{months}, {reference_date})
+          AND CAPA_EFFECTIVENESS_SCORE IS NOT NULL
+        GROUP BY DATE_TRUNC('month', DEVIATION_OPENED_DT)
+        ORDER BY MONTH ASC
+      parameters: [months, reference_date]
+      visualization_hint: "line_chart"
+      business_context: "Track CAPA effectiveness improvement over time"
+      data_focus: "capa_primary"
+      
+    capa_performance_summary:
+      description: "Overall CAPA performance summary with key metrics"
+      template: |
+        SELECT 
+          COUNT(*) as TOTAL_CAPAS,
+          AVG(CAPA_EFFECTIVENESS_SCORE) as OVERALL_AVG_EFFECTIVENESS,
+          COUNT(CASE WHEN CAPA_EFFECTIVENESS_SCORE >= 0.8 THEN 1 END) as HIGHLY_EFFECTIVE_COUNT,
+          COUNT(CASE WHEN CAPA_EFFECTIVENESS_SCORE >= 0.6 AND CAPA_EFFECTIVENESS_SCORE < 0.8 THEN 1 END) as MODERATELY_EFFECTIVE_COUNT,
+          COUNT(CASE WHEN CAPA_EFFECTIVENESS_SCORE < 0.6 THEN 1 END) as LOW_EFFECTIVENESS_COUNT,
+          ROUND(COUNT(CASE WHEN CAPA_EFFECTIVENESS_SCORE >= 0.8 THEN 1 END) * 100.0 / COUNT(*), 1) as HIGH_EFFECTIVENESS_RATE,
+          ROUND(COUNT(CASE WHEN CAPA_EFFECTIVENESS_SCORE < 0.6 THEN 1 END) * 100.0 / COUNT(*), 1) as LOW_EFFECTIVENESS_RATE
+        FROM {main_table}
+        WHERE DEVIATION_OPENED_DT >= DATEADD('month', -{months}, {reference_date})
+          AND CAPA_EFFECTIVENESS_SCORE IS NOT NULL
+      parameters: [months, reference_date]
+      visualization_hint: "kpi_cards"
+      business_context: "Executive summary of CAPA performance across organization"
+      data_focus: "capa_primary"
+
+  performance_analysis:
+    site_performance:
+      description: "Site-level performance metrics and benchmarking"
+      template: |
+        SELECT SITE_NAME,
+               COUNT(*) as total_deviations,
+               ROUND(AVG(DEVIATION_DT_TO_CLOSE), 1) as avg_closure_time,
+               ROUND(AVG(CAPA_EFFECTIVENESS_SCORE) * 100, 1) as avg_capa_effectiveness,
+               COUNT(CASE WHEN FINAL_RISK_CLASSIFICATION = 'Critical' THEN 1 END) as critical_count,
+               ROUND(COUNT(CASE WHEN FINAL_RISK_CLASSIFICATION = 'Critical' THEN 1 END) * 100.0 / COUNT(*), 2) as critical_rate
+        FROM {main_table}
+        WHERE DEVIATION_OPENED_DT >= DATEADD('month', -{months}, {reference_date})
+        GROUP BY SITE_NAME
+        ORDER BY total_deviations DESC
+      parameters: [months, reference_date]
+      visualization_hint: "table"
+      business_context: "Compare site performance for best practice sharing"
+      
+    product_risk_profile:
+      description: "Product-specific risk profiling and quality assessment"
+      template: |
+        SELECT PRODUCT_NAME,
+               COUNT(*) as deviation_count,
+               ROUND(AVG(FINAL_RISK_SCORE), 2) as avg_risk_score,
+               COUNT(CASE WHEN FINAL_RISK_CLASSIFICATION = 'Critical' THEN 1 END) as critical_count,
+               ROUND(AVG(CAPA_EFFECTIVENESS_SCORE) * 100, 1) as avg_capa_effectiveness
+        FROM {main_table}
+        WHERE DEVIATION_OPENED_DT >= DATEADD('month', -{months}, {reference_date})
+        GROUP BY PRODUCT_NAME
+        HAVING COUNT(*) >= 5
+        ORDER BY avg_risk_score DESC
+      parameters: [months, reference_date]
+      visualization_hint: "scatter_plot"
+      business_context: "Identify high-risk products requiring additional oversight"
+      
+    capa_effectiveness_analysis:
+      description: "CAPA effectiveness analysis by various dimensions"
+      template: |
+        SELECT ROOT_CAUSE_CATEGORY,
+               COUNT(*) as capa_count,
+               ROUND(AVG(CAPA_EFFECTIVENESS_SCORE) * 100, 1) as avg_effectiveness,
+               COUNT(CASE WHEN CAPA_EFFECTIVENESS_SCORE >= 0.8 THEN 1 END) as effective_count,
+               ROUND(COUNT(CASE WHEN CAPA_EFFECTIVENESS_SCORE >= 0.8 THEN 1 END) * 100.0 / COUNT(*), 1) as effective_rate
+        FROM {main_table}
+        WHERE DEVIATION_CLOSED_DT IS NOT NULL
+          AND DEVIATION_CLOSED_DT >= DATEADD('month', -{months}, {reference_date})
+        GROUP BY ROOT_CAUSE_CATEGORY
+        ORDER BY avg_effectiveness DESC
+      parameters: [months, reference_date]
+      visualization_hint: "horizontal_bar"
+      business_context: "Evaluate CAPA effectiveness by root cause for improvement targeting"
+
+  compliance_reporting:
+    regulatory_summary:
+      description: "Regulatory compliance summary for management reporting"
+      template: |
+        SELECT 
+          COUNT(*) as total_deviations,
+          COUNT(CASE WHEN FINAL_RISK_CLASSIFICATION = 'Critical' THEN 1 END) as critical_deviations,
+          COUNT(CASE WHEN DEVIATION_DT_TO_CLOSE > 30 AND FINAL_RISK_CLASSIFICATION = 'Critical' THEN 1 END) as overdue_critical,
+          COUNT(CASE WHEN DEVIATION_STATUS = 'open' THEN 1 END) as open_deviations,
+          ROUND(AVG(DEVIATION_DT_TO_CLOSE), 1) as avg_closure_time,
+          ROUND(AVG(CAPA_EFFECTIVENESS_SCORE) * 100, 1) as avg_capa_effectiveness
+        FROM {main_table}
+        WHERE DEVIATION_OPENED_DT >= DATEADD('month', -{months}, {reference_date})
+      parameters: [months, reference_date]
+      visualization_hint: "kpi_cards"
+      business_context: "Executive dashboard for regulatory compliance oversight"
+      
+    audit_readiness:
+      description: "Audit readiness metrics and compliance indicators"
+      template: |
+        SELECT 
+          SITE_NAME,
+          COUNT(*) as total_deviations,
+          COUNT(CASE WHEN DEVIATION_DT_TO_CLOSE IS NULL AND DATEDIFF('day', DEVIATION_OPENED_DT, CURRENT_DATE()) > 90 THEN 1 END) as long_open,
+          COUNT(CASE WHEN CAPA_EFFECTIVENESS_SCORE < 0.6 THEN 1 END) as ineffective_capa,
+          COUNT(CASE WHEN FINAL_RISK_CLASSIFICATION = 'Critical' AND DEVIATION_DT_TO_CLOSE > 30 THEN 1 END) as overdue_critical
+        FROM {main_table}
+        WHERE DEVIATION_OPENED_DT >= DATEADD('month', -{months}, {reference_date})
+        GROUP BY SITE_NAME
+        ORDER BY (long_open + ineffective_capa + overdue_critical) DESC
+      parameters: [months, reference_date]
+      visualization_hint: "table"
+      business_context: "Identify potential audit findings and compliance gaps"
+
+visualization_mappings:
+  FINAL_RISK_SCORE:
+    chart_type: "color_scale"
+    color_mapping: "business_rules.thresholds.risk_score_ranges"
+    scale_type: "continuous"
+    
+  FINAL_RISK_CLASSIFICATION:
+    chart_type: "categorical_color"
+    color_mapping:
+      Critical: "#dc3545"  # Red
+      Major: "#fd7e14"     # Orange
+      Minor: "#28a745"     # Green
+    
+  DEVIATION_OPENED_DT:
+    chart_type: "time_series"
+    aggregation: "monthly"
+    sort_order: "chronological"
+    date_format: "YYYY-MM"
+    
+  CAPA_EFFECTIVENESS_SCORE:
+    chart_type: "percentage_bar"
+    color_mapping: "business_rules.thresholds.capa_effectiveness_ranges"
+    format: "percentage"
+    
+  ROOT_CAUSE_CATEGORY:
+    chart_type: "pie_chart"
+    color_scheme: "category10"
+    show_percentages: true
+    
+  SITE_NAME:
+    chart_type: "bar_chart"
+    orientation: "vertical"
+    sort_by: "value"
+    
+  DEVIATION_STATUS:
+    chart_type: "status_indicator"
+    color_mapping:
+      open: "#dc3545"      # Red
+      closed: "#28a745"    # Green
+      in_progress: "#ffc107" # Yellow
+
+integration_rules:
+  schema_to_domain:
+    - schema_element: "FINAL_RISK_CLASSIFICATION"
+      domain_concept: "pharmaceutical_domain.risk_classifications"
+      mapping_type: "direct"
+      
+    - schema_element: "ROOT_CAUSE_CATEGORY"
+      domain_concept: "pharmaceutical_domain.manufacturing_processes"
+      mapping_type: "contextual"
+      
+    - schema_element: "DEVIATION_OPENED_DT"
+      domain_concept: "pharmaceutical_domain.deviation_lifecycle.identification"
+      mapping_type: "temporal"
+  
+  domain_to_business:
+    - domain_concept: "pharmaceutical_domain.risk_classifications.Critical"
+      business_rule: "business_rules.alert_conditions.critical_deviation_alert"
+      mapping_type: "trigger"
+      
+    - domain_concept: "pharmaceutical_domain.deviation_lifecycle.closure"
+      business_rule: "business_rules.kpis.time_to_closure"
+      mapping_type: "metric"
+  
+  schema_to_business:
+    - schema_element: "CAPA_EFFECTIVENESS_SCORE"
+      business_rule: "business_rules.kpis.capa_effectiveness"
+      mapping_type: "direct_metric"
+      
+    - schema_element: "DEVIATION_DT_TO_CLOSE"
+      business_rule: "business_rules.thresholds.closure_time_targets"
+      mapping_type: "threshold_comparison"
+
+# User interaction patterns and system capabilities mapping
+user_interaction_mappings:
+  capa_focused_queries:
+    description: "Queries specifically about CAPA (Corrective and Preventive Actions)"
+    priority: "high"
+    data_focus: "capa_primary"
+    triggers:
+      - "capa"
+      - "corrective action"
+      - "preventive action"
+      - "corrective and preventive"
+      - "effectiveness"
+      - "capa effectiveness"
+      - "action effectiveness"
+      - "corrective measures"
+      - "preventive measures"
+    
+    sql_instructions: |
+      When user asks about CAPA, prioritize CAPA-related columns and metrics:
+      
+      PRIMARY FOCUS:
+      - CAPA_EFFECTIVENESS_SCORE (main metric)
+      - Count of effective vs ineffective CAPAs
+      - CAPA effectiveness percentages and rates
+      - CAPA performance by site, product, root cause
+      
+      SECONDARY CONTEXT:
+      - Related deviation data for context
+      - Root cause categories (for CAPA targeting)
+      - Site and product information (for CAPA comparison)
+      - Time trends (for CAPA improvement tracking)
+      
+      SQL STRUCTURE PRIORITY:
+      1. SELECT CAPA metrics first (CAPA_EFFECTIVENESS_SCORE, effectiveness counts/percentages)
+      2. GROUP BY relevant dimensions (SITE_NAME, ROOT_CAUSE_CATEGORY, PRODUCT_NAME)
+      3. Include deviation context as supporting information
+      4. ORDER BY CAPA effectiveness (highest first) or deviation count (for context)
+      
+      EXAMPLE CAPA-FOCUSED QUERIES:
+      - Effectiveness analysis: AVG(CAPA_EFFECTIVENESS_SCORE), effectiveness percentages
+      - Performance comparison: CAPA effectiveness by site/product/root cause
+      - Trend analysis: CAPA effectiveness over time
+      - Success rates: Count of effective (>=0.8) vs ineffective (<0.8) CAPAs
+    
+    response_structure: |
+      Structure responses to emphasize CAPA data:
+      1. Lead with CAPA effectiveness metrics and insights
+      2. Highlight best/worst performing areas for CAPA
+      3. Provide deviation context as supporting information
+      4. Suggest CAPA improvement opportunities
+      
+    visualization_preferences:
+      - Bar charts: CAPA effectiveness by site/product/root cause
+      - Line charts: CAPA effectiveness trends over time
+      - Pie charts: Distribution of effective vs ineffective CAPAs
+      - Tables: Detailed CAPA performance metrics
+  
+  help_queries:
+    description: "Queries about system capabilities and available information"
+    patterns:
+      what_can_i_ask:
+        triggers: ["what can I ask", "what information", "what data", "help", "capabilities"]
+        response_type: "system_capabilities_overview"
+        template: |
+          I can help you analyze pharmaceutical deviation data. Here's what you can ask about:
+          
+          📊 **Deviation Analysis:**
+          - Current status and risk levels
+          - Time to closure and aging
+          - Root cause patterns
+          - CAPA effectiveness
+          
+          📈 **Performance Metrics:**
+          - Site performance comparisons
+          - Product-specific analysis
+          - Trend analysis over time
+          - Compliance metrics
+          
+          🔍 **Example Questions:**
+          - "List open CAPAs from last month"
+          - "Show deviation trends over time"
+          - "Distribution of deviations by site"
+          - "Analyze CAPA effectiveness patterns"
+          - "What information do we have about deviations?"
+          
+          Just ask your question in plain English!
+      
+      available_data:
+        triggers: ["what data", "available information", "data sources", "what's included"]
+        response_type: "data_overview"
+        template: |
+          Our system contains comprehensive pharmaceutical deviation data:
+          
+          📋 **Deviation Records:** 9,921 real pharmaceutical deviation records
+          🏭 **Manufacturing Sites:** Multiple production facilities
+          📅 **Time Coverage:** Multi-year historical data
+          🎯 **Risk Analysis:** Complete risk classifications and scores
+          ⚡ **CAPA Data:** Corrective action effectiveness tracking
+          🔍 **Root Causes:** Detailed categorization and analysis
+          
+          All data is GMP and FDA 21 CFR compliant for regulatory requirements.
+      
+      query_examples:
+        triggers: ["examples", "sample questions", "what to ask", "query examples"]
+        response_type: "query_examples"
+        template: |
+          Here are some example questions you can ask:
+          
+          🔍 **Search & Filter:**
+          - "Show me all critical deviations from last month"
+          - "Find deviations with CAPA effectiveness below 60%"
+          - "List open deviations older than 90 days"
+          
+          📊 **Analysis & Trends:**
+          - "Deviation trends by site over the last year"
+          - "Root cause distribution for high-risk deviations"
+          - "CAPA effectiveness comparison between products"
+          
+          📈 **Performance Metrics:**
+          - "Which sites have the best closure times?"
+          - "What's the average CAPA effectiveness rate?"
+          - "Show me monthly deviation counts"
+          
+          💡 **Complex Analysis:**
+          - "Identify products with recurring deviation patterns"
+          - "Compare performance between manufacturing sites"
+          - "Find correlations between deviation types and closure times"
+      
+      visualization_options:
+        triggers: ["charts", "graphs", "visualization", "how to display", "chart types"]
+        response_type: "visualization_help"
+        template: |
+          I can create various visualizations for your data:
+          
+          📈 **Line Charts:** Perfect for trends over time
+          - "Show deviation trends as a line chart"
+          - "Monthly CAPA effectiveness trends"
+          
+          �  **Bar Charts:** Great for comparisons
+          - "Compare sites using bar chart"
+          - "Product performance comparison"
+          
+          🥧 **Pie Charts:** Ideal for distributions
+          - "Root cause distribution as pie chart"
+          - "Risk level breakdown"
+          
+          📋 **Tables:** Detailed data views
+          - "Show detailed deviation data in table"
+          - "List top performing sites"
+          
+          Just mention your preferred chart type in your question!
+  
+  clarification_patterns:
+    description: "When system needs clarification from user"
+    scenarios:
+      ambiguous_timeframe:
+        triggers: ["recent", "lately", "current", "this period"]
+        clarification_request: "What time period would you like me to analyze? (e.g., last 30 days, last 3 months, this year)"
+        
+      unclear_scope:
+        triggers: ["deviations", "performance", "analysis"]
+        clarification_request: "Would you like to focus on specific sites, products, or risk levels?"
+        
+      visualization_preference:
+        triggers: ["show", "display", "analyze"]
+        clarification_request: "How would you like to see this data? (table, chart, summary)"
+  
+  follow_up_suggestions:
+    description: "Contextual suggestions based on query results"
+    patterns:
+      after_trend_analysis:
+        suggestions:
+          - "Would you like to see this broken down by site?"
+          - "Shall I show the root causes for these trends?"
+          - "Would you like to compare with previous periods?"
+      
+      after_site_comparison:
+        suggestions:
+          - "Would you like to drill down into specific sites?"
+          - "Shall I show the product breakdown for these sites?"
+          - "Would you like to see the time trends for these sites?"
+      
+      after_risk_analysis:
+        suggestions:
+          - "Would you like to see the CAPA effectiveness for these risks?"
+          - "Shall I show which sites have the most high-risk deviations?"
+          - "Would you like to analyze the root causes?"
+      
+      after_capa_analysis:
+        suggestions:
+          - "Would you like to see which CAPAs are most/least effective?"
+          - "Shall I show the time trends for CAPA effectiveness?"
+          - "Would you like to compare CAPA performance by site?"
+
+# Enhanced user interaction patterns for better query recognition
+enhanced_interaction_patterns:
+  available_information_queries:
+    description: "Queries asking about available data fields and information"
+    triggers:
+      - "what information about"
+      - "what data about" 
+      - "information we have"
+      - "data we have"
+      - "what do we have"
+      - "available information"
+      - "available data"
+      - "available fields"
+      - "available columns"
+      - "what fields"
+      - "what columns"
+      - "tell me about available"
+      - "show me available"
+      - "list available"
+    response_type: "available_information_overview"
+    
+  unclear_query_patterns:
+    description: "Patterns indicating unclear or vague queries"
+    single_word_triggers:
+      - "show"
+      - "find" 
+      - "get"
+      - "list"
+      - "data"
+      - "info"
+      - "table"
+    minimal_triggers:
+      - "?"
+      - "??"
+      - "???"
+      - ""
+    response_type: "clarification_needed"

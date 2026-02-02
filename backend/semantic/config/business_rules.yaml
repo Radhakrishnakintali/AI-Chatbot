@@ -1,0 +1,85 @@
+# Business Rules Configuration
+# Essential KPIs and operational metrics
+
+kpis:
+  deviation_rate:
+    name: "Monthly Deviation Rate"
+    description: "Percentage of batches with deviations"
+    formula: "COUNT(deviations) / COUNT(batches) * 100"
+    target: "< 5%"
+    frequency: "Monthly"
+    unit: "percentage"
+    
+  critical_deviation_rate:
+    name: "Critical Deviation Rate"
+    description: "Percentage of deviations classified as critical"
+    formula: "COUNT(CASE WHEN FINAL_RISK_CLASSIFICATION = 'Critical' THEN 1 END) / COUNT(*) * 100"
+    target: "< 2%"
+    frequency: "Monthly"
+    unit: "percentage"
+    
+  capa_effectiveness:
+    name: "CAPA Effectiveness Rate"
+    description: "Average effectiveness score of completed CAPAs"
+    formula: "AVG(CAPA_EFFECTIVENESS_SCORE)"
+    target: "> 85%"
+    frequency: "Quarterly"
+    unit: "percentage"
+    
+  time_to_closure:
+    name: "Average Time to Closure"
+    description: "Average days from deviation opening to closure"
+    formula: "AVG(DEVIATION_DT_TO_CLOSE)"
+    target: "< 45 days"
+    frequency: "Monthly"
+    unit: "days"
+
+thresholds:
+  risk_score_ranges:
+    low:
+      min: 0.0
+      max: 3.0
+      label: "Low Risk"
+    medium:
+      min: 3.1
+      max: 7.0
+      label: "Medium Risk"
+    high:
+      min: 7.1
+      max: 10.0
+      label: "High Risk"
+  
+  closure_time_targets:
+    Critical: 30
+    Major: 60
+    Minor: 90
+  
+  capa_effectiveness_ranges:
+    ineffective:
+      min: 0.0
+      max: 0.6
+    partially_effective:
+      min: 0.61
+      max: 0.8
+    effective:
+      min: 0.81
+      max: 1.0
+
+calculations:
+  time_to_close:
+    formula: "DATEDIFF('day', DEVIATION_OPENED_DT, DEVIATION_CLOSED_DT)"
+    description: "Days between deviation opening and closure"
+    
+  risk_score_normalization:
+    formula: "ROUND(FINAL_RISK_SCORE, 2)"
+    range: [0.0, 10.0]
+    description: "Normalized risk score for consistent reporting"
+    
+  capa_effectiveness_percentage:
+    formula: "ROUND(CAPA_EFFECTIVENESS_SCORE * 100, 1)"
+    unit: "percentage"
+    description: "CAPA effectiveness as percentage"
+    
+  monthly_trend:
+    formula: "DATE_TRUNC('month', DEVIATION_OPENED_DT)"
+    description: "Month grouping for trend analysis"

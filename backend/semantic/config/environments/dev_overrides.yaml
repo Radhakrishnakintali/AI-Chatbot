@@ -1,0 +1,37 @@
+# Development Environment Overrides
+# Development-specific configuration settings
+
+# Override alert thresholds for development testing
+business_rules:
+  alert_conditions:
+    critical_deviation_alert:
+      notification_level: "debug"
+      recipients: ["developer@lumina.dev"]
+      escalation_time: "24 hours"  # Relaxed for dev
+    
+    overdue_investigation_alert:
+      notification_level: "debug"
+      escalation_time: "72 hours"  # Relaxed for dev
+
+# Development-specific KPI targets (more lenient)
+  kpis:
+    deviation_rate:
+      target: "< 10%"  # More lenient for dev data
+      alert_threshold: 15.0
+    
+    critical_deviation_rate:
+      target: "< 5%"   # More lenient for dev data
+      alert_threshold: 8.0
+
+# Development database settings
+schema_structure:
+  main_table:
+    row_count: 1000  # Smaller dataset for dev
+
+# Development-specific reporting (less frequent)
+  reporting_requirements:
+    daily_reports: []  # Disable daily reports in dev
+    weekly_reports:
+      - "Deviation summary by risk classification"
+    monthly_reports:
+      - "KPI dashboard"

@@ -1,0 +1,77 @@
+# Pharmaceutical Domain Knowledge Configuration
+# Essential industry expertise and regulatory knowledge
+
+regulatory_frameworks:
+  GMP:
+    name: "Good Manufacturing Practice"
+    description: "Quality standards for pharmaceutical manufacturing"
+    compliance_requirements:
+      - "Validated manufacturing processes"
+      - "Quality control testing"
+      - "Batch record documentation"
+    regulatory_bodies: [FDA, EMA, ICH]
+
+risk_classifications:
+  Critical:
+    patient_safety_impact: true
+    regulatory_reporting: required
+    timeline_requirement: "24 hours"
+    description: "Patient safety impact, regulatory reporting required"
+    
+  Major:
+    product_quality_impact: true
+    investigation_required: true
+    timeline_requirement: "72 hours"
+    description: "Product quality impact, investigation required"
+    
+  Minor:
+    process_monitoring: true
+    documentation_required: true
+    timeline_requirement: "7 days"
+    description: "Process deviation, monitoring required"
+
+deviation_lifecycle:
+  identification:
+    description: "Initial detection and documentation of deviation"
+    required_fields: [PR_ID, DEVIATION_DESCRIPTION, SITE_NAME, DEVIATION_TYPE]
+    
+  investigation:
+    description: "Root cause analysis and evidence gathering"
+    required_fields: [ROOT_CAUSE_CATEGORY, ROOT_CAUSE_DESCRIPTION, INVESTIGATION_SUMMARY]
+    
+  capa:
+    description: "Corrective and Preventive Action implementation"
+    required_fields: [CAPA_DESCRIPTION, CAPA_OPENED_DT, PLANNED_IMPLEMENTATION_DATE]
+    
+  closure:
+    description: "Verification of effectiveness and formal closure"
+    required_fields: [CAPA_EFFECTIVENESS_SCORE, DEVIATION_CLOSED_DT]
+
+manufacturing_processes:
+  weighing:
+    description: "Raw material dispensing and weighing operations"
+    critical_parameters: ["Weight accuracy", "Material identity"]
+    
+  mixing:
+    description: "Blending of pharmaceutical ingredients"
+    critical_parameters: ["Mixing time", "Temperature", "Uniformity"]
+    
+  granulation:
+    description: "Formation of granules for tablet compression"
+    critical_parameters: ["Granulation time", "Endpoint determination"]
+    
+  compression:
+    description: "Tablet formation and pressing"
+    critical_parameters: ["Compression force", "Tablet weight", "Hardness"]
+    
+  packaging:
+    description: "Primary and secondary packaging operations"
+    critical_parameters: ["Fill weight/volume", "Seal integrity", "Labeling accuracy"]
+
+pharmaceutical_terminology:
+  CAPA: "Corrective and Preventive Action"
+  GMP: "Good Manufacturing Practice"
+  OOS: "Out of Specification"
+  API: "Active Pharmaceutical Ingredient"
+  QC: "Quality Control"
+  QA: "Quality Assurance"
